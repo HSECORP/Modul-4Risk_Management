@@ -54,18 +54,18 @@ pre{white-space:pre-wrap;font:inherit;margin:0}
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEbNVU9ljGSRLxSL6bROT1zKmcWsFiXz6YGL-KFDhD6Py4UZ4H1P-bWW_VBGucDMo/exec';
 // ===============================
 
-const FE_VERSION = '0.4.0';
-const FE_CHANGELOG = [['0.4.0', '2026-12-23', 'Unduh Form IBPR (Excel) dengan filter (termasuk lokasi), Permit to Work, nomor JSA otomatis, daftar Supervisor & HSE, dashboard Persetujuan.'], ['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
+const FE_VERSION = '0.5.0';
+const FE_CHANGELOG = [['0.5.0', '2026-12-23', 'Peran mengikuti nama terdaftar, PIN, Risk Register dengan filter dan semua level.'], ['0.4.0', '2026-12-23', 'Unduh Form IBPR (Excel) dengan filter (termasuk lokasi), Permit to Work, nomor JSA otomatis, daftar Supervisor & HSE, dashboard Persetujuan.'], ['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
 const HIERARKI = ['Eliminasi', 'Substitusi', 'Rekayasa', 'Administratif', 'APD'];
 const KONDISI = ['Rutin', 'Non-Rutin', 'Normal', 'Abnormal', 'Darurat'];
 const S1 = ['', '1', '2', '3', '4', '5'];
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
-const ROLES = ['PENYUSUN', 'HSE', 'SUPERVISOR', 'ADMIN'];
 let saved = {};
 try { saved = JSON.parse(store('rm_user')) || {}; } catch (e) {}
-let me = { nama: saved.nama || '', peran: saved.peran || 'PENYUSUN', departemen: saved.departemen || '' };
+let me = { nama: saved.nama || '', peran: saved.peran || 'PENYUSUN', departemen: saved.departemen || '', pin: '' };
+try { me.pin = sessionStorage.getItem('rm_pin') || ''; } catch (e) {}
 let kode = store('rm_kode') || '', masters = [], beVersion = '-', tab = 'dashboard';
 
 /* ---------- alat bantu (semua teks lewat textContent, aman dari XSS) ---------- */
@@ -124,27 +124,46 @@ async function api(action, data = {}) {
 function showVersion() { $('ver').textContent = 'FE v' + FE_VERSION + ' · BE v' + beVersion; }
 
 /* ---------- identitas (tanpa login) & navigasi ---------- */
+const berperan = nama => masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR'].includes(m.jenis) && sama(m.nama, nama));
+/* Peran yang boleh dipilih mengikuti daftar nama di menu Admin. Server memeriksa ulang. */
+function peranUntuk(nama) {
+  const list = ['PENYUSUN', ...new Set(berperan(nama).map(m => m.jenis))];
+  if (nama && !list.includes('ADMIN') && !masters.some(m => m.jenis === 'ADMIN')) list.push('ADMIN');
+  return list;
+}
+function simpanMe() {
+  store('rm_user', JSON.stringify({ nama: me.nama, peran: me.peran, departemen: me.departemen }));
+  try { sessionStorage.setItem('rm_pin', me.pin); } catch (e) {}
+}
 function renderMe() {
-  const f = { ...me };
-  const nama = h('input', { placeholder: 'Nama Anda', 'aria-label': 'Nama Anda', value: f.nama });
-  const peran = h('select', { 'aria-label': 'Peran' }, ROLES.map(r => h('option', { value: r }, r)));
-  const dept = h('input', { placeholder: 'Departemen', 'aria-label': 'Departemen saya', value: f.departemen, list: 'mydepts' });
-  peran.value = f.peran;
-  // Supervisor dan HSE memilih namanya dari daftar supaya cocok dengan dokumen.
-  const daftar = orang(f.peran);
-  let who = nama;
-  if (daftar.length) {
-    who = h('select', { 'aria-label': 'Nama Anda' }, h('option', { value: '' }, '- pilih nama -'), daftar.map(m => h('option', { value: m.nama }, m.nama)));
-    who.value = daftar.some(m => m.nama === f.nama) ? f.nama : '';
-  }
-  const apply = () => {
-    me = { nama: who.value.trim(), peran: peran.value, departemen: dept.value.trim() };
-    const m = orang(me.peran).find(x => x.nama === me.nama);
-    if (me.peran === 'SUPERVISOR' && m) me.departemen = m.induk;
-    store('rm_user', JSON.stringify(me)); renderMe(); go(tab);
+  const roles = peranUntuk(me.nama);
+  if (!roles.includes(me.peran)) me.peran = roles[0];
+  const spv = berperan(me.nama).find(m => m.jenis === 'SUPERVISOR');
+  if (me.peran === 'SUPERVISOR' && spv) me.departemen = spv.induk;
+  const names = [...new Set(masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR'].includes(m.jenis)).map(m => m.nama))];
+  const nama = h('input', { placeholder: 'Nama Anda', 'aria-label': 'Nama Anda', value: me.nama, list: 'mynames' });
+  const peran = h('select', { 'aria-label': 'Peran' }, roles.map(r => h('option', { value: r }, r)));
+  peran.value = me.peran;
+  const dept = h('input', { placeholder: 'Departemen', 'aria-label': 'Departemen saya', value: me.departemen, list: 'mydepts', disabled: me.peran === 'SUPERVISOR' });
+  const pin = berperan(me.nama).some(m => m.berpin) ? h('input', { type: 'password', inputMode: 'numeric', placeholder: 'PIN', 'aria-label': 'PIN', value: me.pin }) : null;
+  const apply = async () => {
+    renderMe(); simpanMe();
+    // Cek PIN dan peran ke server.
+    if (me.nama) { try { const u = await api('me'); me.peran = u.peran; me.departemen = u.departemen; simpanMe(); renderMe(); } catch (e) { toast(e.message, true); } }
+    go(tab);
   };
-  who.onchange = peran.onchange = dept.onchange = apply;
-  $('me').replaceChildren(who, peran, dept, h('datalist', { id: 'mydepts' }, depts().map(d => h('option', { value: d }))));
+  nama.onchange = () => {
+    me.nama = nama.value.trim(); me.pin = '';
+    const r = peranUntuk(me.nama);
+    me.peran = r.find(x => x === 'SUPERVISOR' || x === 'HSE') || (r.includes('ADMIN') && berperan(me.nama).length ? 'ADMIN' : 'PENYUSUN');
+    apply();
+  };
+  peran.onchange = () => { me.peran = peran.value; apply(); };
+  dept.onchange = () => { me.departemen = dept.value.trim(); apply(); };
+  if (pin) pin.onchange = () => { me.pin = pin.value.trim(); apply(); };
+  $('me').replaceChildren(nama, ...(pin ? [pin] : []), peran, dept,
+    h('datalist', { id: 'mynames' }, names.map(n => h('option', { value: n }))),
+    h('datalist', { id: 'mydepts' }, depts().map(d => h('option', { value: d }))));
 }
 async function start() {
   try {
@@ -461,22 +480,34 @@ async function viewPtw(id) {
 
 /* ---------- Risk Register ---------- */
 async function pageRegister() {
+  await api('register.sync');
   const list = await api('register.list');
   if (tab !== 'register') return;
-  const can = ['HSE', 'SUPERVISOR'].includes(me.peran);
+  const can = ['HSE', 'SUPERVISOR', 'ADMIN'].includes(me.peran);
+  const f = { departemen: '', jenis: '', level: '', status: '' }, box = h('div', {});
+  const uniq = k => [''].concat([...new Set(list.map(r => r[k]).filter(Boolean))].sort());
+  const draw = () => {
+    const rows = list.filter(r => Object.keys(f).every(k => !f[k] || r[k] === f[k])).sort((a, b) => b.nilai - a.nilai);
+    box.replaceChildren(h('p', { className: 'muted' }, rows.length + ' dari ' + list.length + ' baris'),
+      table(['Level', 'R/O', 'Uraian', 'Departemen', 'Sumber', 'PIC / review', 'Status', ''], rows.map(r => [
+        h('div', {}, tag(r.level), ' ' + r.nilai), r.jenis, h('div', {}, r.uraian, h('br'), h('span', { className: 'muted' }, r.kontrol)), r.departemen, r.sumber,
+        r.pic + ' ' + r.tanggal_review, r.status, can && (me.peran !== 'SUPERVISOR' || r.departemen === me.departemen) ? btn('Ubah', () => formRegister(r)) : ''
+      ])));
+  };
+  const pick = (label, key) => field(label, f, key, { options: uniq(key), after: draw });
+  draw();
   show(card('Risk Register',
-    can && h('div', { className: 'row' }, btn('+ Input manual', () => formRegister({ departemen: me.departemen, jenis: 'R', sumber: 'Inspeksi' }), 'p')),
-    table(['Level', 'Uraian', 'Departemen', 'Sumber', 'PIC / review', 'Status', ''], list.sort((a, b) => b.nilai - a.nilai).map(r => [
-      h('div', {}, tag(r.level), ' ' + r.nilai), h('div', {}, r.uraian, h('br'), h('span', { className: 'muted' }, r.kontrol)), r.departemen, r.sumber,
-      r.pic + ' ' + r.tanggal_review, r.status, can && (me.peran === 'HSE' || r.departemen === me.departemen) ? btn('Ubah', () => formRegister(r)) : ''
-    ]))));
+    h('div', { className: 'grid' }, pick('Saring departemen', 'departemen'), pick('Saring R/O', 'jenis'), pick('Saring level', 'level'), pick('Saring status', 'status')),
+    h('div', { className: 'row' }, can ? btn('+ Input manual', () => formRegister({ departemen: me.departemen, jenis: 'R', sumber: 'Inspeksi' }), 'p')
+      : h('span', { className: 'muted' }, 'Input manual hanya untuk HSE, Supervisor, atau Admin.')),
+    box));
 }
 function formRegister(r) {
   show(card(r.id ? 'Ubah risiko' : 'Risiko baru', h('div', { className: 'grid' },
     !r.id && field('Sumber', r, 'sumber', { options: ['Inspeksi', 'Insiden', 'HRA', 'Lingkungan', 'Lainnya'] }),
     !r.id && field('No referensi sumber', r, 'sumber_id'),
     !r.id && field('Jenis', r, 'jenis', { options: ['R', 'O'] }),
-    !r.id && field('Departemen *', r, 'departemen'),
+    !r.id && field('Departemen *', r, 'departemen', { options: [''].concat(depts()) }),
     field('Uraian *', r, 'uraian', { area: true }), field('Kontrol', r, 'kontrol', { area: true }),
     field('Keparahan / benefit *', r, 's', { options: S1 }), field('Kemungkinan *', r, 'p', { options: S1 }),
     field('PIC (nama)', r, 'pic'), field('Tanggal review', r, 'tanggal_review', { type: 'date' }),
@@ -534,18 +565,33 @@ async function pageAdmin() {
   if (tab !== 'admin') return;
   const reload = async msg => { masters = await api('master.list'); toast(msg); renderMe(); go('admin'); };
   const hapus = m => btn('Hapus', async () => { if (confirm('Hapus ' + m.nama + '?')) { await api('master.delete', m); await reload('Dihapus'); } }, 'd');
-  const d = { jenis: 'DEPARTEMEN' }, s = { jenis: 'SUPERVISOR' }, x = { jenis: 'HSE' };
+  const aturPin = m => btn(m.berpin ? 'Ganti PIN' : 'Buat PIN', async () => {
+    const pin = prompt('PIN baru untuk ' + m.nama + ' (4-8 angka)');
+    if (!pin) return;
+    await api('master.save', { ...m, pin });
+    if (sama(m.nama, me.nama)) { me.pin = pin; simpanMe(); }
+    await reload('PIN tersimpan');
+  });
+  const d = { jenis: 'DEPARTEMEN' }, s = { jenis: 'SUPERVISOR' }, x = { jenis: 'HSE' }, a = { jenis: 'ADMIN', nama: me.nama };
   const simpan = (o, label) => h('div', { className: 'row' }, btn(label, async () => {
     o.nama = (o.nama || '').trim(); if (!o.kode) o.kode = o.nama;
-    await api('master.save', o); await reload('Tersimpan');
+    await api('master.save', o);
+    if (o.pin && sama(o.nama, me.nama)) { me.pin = o.pin; simpanMe(); }
+    await reload('Tersimpan');
   }, 'p'));
+  const pinField = (o, label) => field(label, o, 'pin', { type: 'password' });
+  const orangTable = (peran, extra) => table(['Nama', ...(extra ? ['Departemen'] : []), 'PIN', '', ''],
+    orang(peran).map(m => [m.nama, ...(extra ? [m.induk] : []), m.berpin ? 'Ada' : 'Belum', aturPin(m), hapus(m)]));
   show(
+    card('Hak akses', table(['Peran', 'Boleh'], [['PENYUSUN (semua orang)', 'Membuat dan mengajukan IBPR, JSA, izin kerja'], ['HSE', 'Review, terbitkan izin kerja, Risk Register'],
+      ['SUPERVISOR', 'Setujui dokumen yang ditujukan kepadanya, Risk Register departemennya'], ['ADMIN', 'Kelola data di menu ini, Risk Register']])),
+    orang('ADMIN').length ? null : card(null, h('b', {}, 'Belum ada Admin terdaftar: siapa pun masih bisa membuka menu ini. Tambahkan nama Anda sebagai Admin di bawah.')),
     card('1. Departemen', h('div', { className: 'grid' }, field('Kode departemen', d, 'kode'), field('Nama departemen', d, 'nama')), simpan(d, 'Tambah departemen'),
       table(['Kode', 'Nama', ''], orang('DEPARTEMEN').map(m => [m.kode, m.nama, hapus(m)]))),
-    card('2. Supervisor / Pengawas', h('div', { className: 'grid' }, field('Nama Supervisor', s, 'nama'), field('Departemen Supervisor', s, 'induk', { options: [''].concat(depts()) })), simpan(s, 'Tambah Supervisor'),
-      table(['Nama', 'Departemen', ''], orang('SUPERVISOR').map(m => [m.nama, m.induk, hapus(m)]))),
-    card('3. Personil HSE', h('div', { className: 'grid' }, field('Nama Personil HSE', x, 'nama')), simpan(x, 'Tambah personil HSE'),
-      table(['Nama', ''], orang('HSE').map(m => [m.nama, hapus(m)]))));
+    card('2. Supervisor / Pengawas', h('div', { className: 'grid' }, field('Nama Supervisor', s, 'nama'), field('Departemen Supervisor', s, 'induk', { options: [''].concat(depts()) }), pinField(s, 'PIN Supervisor')),
+      simpan(s, 'Tambah Supervisor'), orangTable('SUPERVISOR', true)),
+    card('3. Personil HSE', h('div', { className: 'grid' }, field('Nama Personil HSE', x, 'nama'), pinField(x, 'PIN HSE')), simpan(x, 'Tambah personil HSE'), orangTable('HSE')),
+    card('4. Admin', h('div', { className: 'grid' }, field('Nama Admin', a, 'nama'), pinField(a, 'PIN Admin')), simpan(a, 'Tambah Admin'), orangTable('ADMIN')));
 }
 
 /* ---------- Dashboard Persetujuan ---------- */

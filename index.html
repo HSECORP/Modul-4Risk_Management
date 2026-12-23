@@ -1,363 +1,45 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Risk Management</title>
+<script src="https://accounts.google.com/gsi/client"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#edf6f6;color:#1c2733}
-header{background:#006d77;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header b{font-size:16px;margin-right:auto}
-header small{opacity:.75}
-nav{background:#fff;border-bottom:1px solid #dde3e9;padding:0 8px;display:flex;overflow-x:auto}
-nav button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
-nav button.on{border-color:#006d77;color:#006d77;font-weight:600}
-button:hover{border-color:#006d77}h2,h3{color:#00535b}
-#me{display:flex;gap:6px;flex-wrap:wrap}#me input,#me select{width:auto;max-width:160px}
-main{max-width:1100px;margin:0 auto;padding:16px}
-.card{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:14px;margin-bottom:12px}
-h2{margin:0 0 12px;font-size:18px}h3{margin:0 0 8px;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-label{display:block;font-size:12px;color:#546577}
-input,select,textarea{width:100%;font:inherit;padding:7px;border:1px solid #c5ced8;border-radius:6px;background:#fff}
-textarea{min-height:60px}
-button{font:inherit;padding:7px 12px;border:1px solid #c5ced8;border-radius:6px;background:#fff;cursor:pointer}
-button.p{background:#006d77;border-color:#006d77;color:#fff}
-button.d{color:#b3261e}
-button:disabled{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%}
-th,td{border-bottom:1px solid #e6ebf0;padding:7px 8px;text-align:left;vertical-align:top}
-th{font-size:12px;color:#546577}
-.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#e6ebf0}
-.Low{background:#d9f0d9}.Medium{background:#fff1b8}.High{background:#ffd3a1}.Extreme{background:#f4a9a4}
-.sub{border:1px solid #e6ebf0;border-radius:6px;padding:10px;margin-top:10px}
-#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92%;padding:10px 16px;border-radius:8px;color:#fff;background:#1c2733;z-index:9}
-#msg.err{background:#b3261e}
-.muted{color:#6b7c8d}
-pre{white-space:pre-wrap;font:inherit;margin:0}
+:root{color-scheme:light dark}body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px}
+nav button[aria-current]{font-weight:700;border-bottom:3px solid #d99a00}button,input,select,textarea{font:inherit;padding:6px;margin:3px}
+label{display:block}label>input,label>select,label>textarea{display:block;width:100%;box-sizing:border-box}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;padding:6px;text-align:left}
+pre{white-space:pre-wrap;border:1px solid #8886;padding:8px}
 </style>
-</head>
-<body>
-<header>
-  <b>Risk Management</b>
-  <div id="me"></div>
-  <small id="ver"></small>
-</header>
-<nav id="nav" hidden></nav>
-<main id="main"><div class="card">Memuat...</div></main>
-<div id="msg" hidden></div>
+<div id="login"></div><nav id="nav"></nav><main id="m"></main>
 <script>
-// ====== ALAMAT BACK END ======
-const API_URL = 'https://script.google.com/macros/s/AKfycbwEbNVU9ljGSRLxSL6bROT1zKmcWsFiXz6YGL-KFDhD6Py4UZ4H1P-bWW_VBGucDMo/exec';
-// ===============================
-
-const FE_VERSION = '0.3.0';
-const FE_CHANGELOG = [['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
-const HIERARKI = ['Eliminasi', 'Substitusi', 'Rekayasa', 'Administratif', 'APD'];
-const KONDISI = ['Rutin', 'Non-Rutin', 'Normal', 'Abnormal', 'Darurat'];
-const S1 = ['', '1', '2', '3', '4', '5'];
-
-function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-
-const ROLES = ['PENYUSUN', 'HSE', 'SUPERVISOR', 'ADMIN'];
-let saved = {};
-try { saved = JSON.parse(store('rm_user')) || {}; } catch (e) {}
-let me = { nama: saved.nama || '', peran: saved.peran || 'PENYUSUN', departemen: saved.departemen || '' };
-let kode = store('rm_kode') || '', masters = [], beVersion = '-', tab = 'dashboard';
-
-/* ---------- alat bantu (semua teks lewat textContent, aman dari XSS) ---------- */
-function h(tag, props, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k.startsWith('on')) el[k] = v;
-    else if (v !== false && v != null) { if (k in el && k !== 'list') el[k] = v; else el.setAttribute(k, v); }
-  }
-  for (const c of kids.flat()) if (c != null && c !== false) el.append(c);
-  return el;
-}
-const $ = id => document.getElementById(id);
-const card = (title, ...kids) => h('div', { className: 'card' }, title && h('h2', {}, title), ...kids);
-const tag = t => h('span', { className: 'tag ' + t }, t || '-');
-const btn = (text, onclick, cls) => h('button', { type: 'button', className: cls || '', onclick: async e => {
-  const b = e.currentTarget; b.disabled = true;
-  try { await onclick(); } catch (err) { toast(err.message, true); } finally { b.disabled = false; }
-} }, text);
-function table(head, rows) {
-  if (!rows.length) return h('p', { className: 'muted' }, 'Belum ada data.');
-  return h('div', { className: 'tw' }, h('table', {}, h('tr', {}, head.map(x => h('th', {}, x))), rows.map(r => h('tr', {}, r.map(x => h('td', {}, x))))));
-}
-/* input yang langsung menulis ke objek */
-function field(label, obj, key, opts = {}) {
-  let el;
-  if (opts.options) {
-    el = h('select', {}, opts.options.map(o => h('option', { value: o }, o || '- pilih -')));
-    if (obj[key] && !opts.options.includes(String(obj[key]))) el.append(h('option', { value: obj[key] }, obj[key]));
-  } else el = opts.area ? h('textarea', {}) : h('input', { type: opts.type || 'text', list: opts.list });
-  el.setAttribute('aria-label', label);
-  el.value = obj[key] ?? '';
-  el.oninput = el.onchange = () => { obj[key] = el.value; if (opts.after) opts.after(); };
-  return h('label', {}, label, el);
-}
-let timer;
-function toast(text, err) {
-  const m = $('msg'); m.textContent = text; m.className = err ? 'err' : ''; m.hidden = false;
-  clearTimeout(timer); timer = setTimeout(() => m.hidden = true, err ? 7000 : 2500);
-}
-
-async function api(action, data = {}) {
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, user: me, kode, data }) });
-  const out = await res.json();
-  beVersion = out.versi || beVersion; showVersion();
-  if (!out.ok) {
-    // Hanya muncul bila KODE_AKSES diisi di back end.
-    if (/kode akses/i.test(out.error)) {
-      const k = prompt('Masukkan kode akses');
-      if (k) { kode = k; store('rm_kode', k); return api(action, data); }
-    }
-    throw new Error(out.error);
-  }
-  return out.data;
-}
-function showVersion() { $('ver').textContent = 'FE v' + FE_VERSION + ' · BE v' + beVersion; }
-
-/* ---------- identitas (tanpa login) & navigasi ---------- */
-function renderMe() {
-  const f = { ...me };
-  const nama = h('input', { placeholder: 'Nama Anda', 'aria-label': 'Nama Anda', value: f.nama });
-  const peran = h('select', { 'aria-label': 'Peran' }, ROLES.map(r => h('option', { value: r }, r)));
-  const dept = h('input', { placeholder: 'Departemen', 'aria-label': 'Departemen saya', value: f.departemen, list: 'mydepts' });
-  peran.value = f.peran;
-  const apply = () => {
-    me = { nama: nama.value.trim(), peran: peran.value, departemen: dept.value.trim() };
-    store('rm_user', JSON.stringify(me)); go(tab);
-  };
-  nama.onchange = peran.onchange = dept.onchange = apply;
-  $('me').replaceChildren(nama, peran, dept, h('datalist', { id: 'mydepts' }, depts().map(d => h('option', { value: d }))));
-}
-async function start() {
-  try {
-    masters = await api('master.list');
-    renderMe(); go('dashboard');
-  } catch (e) { show(card('Gagal terhubung ke back end', e.message, h('div', { className: 'row' }, btn('Coba lagi', start)))); }
-}
-function go(name) {
-  if (name === 'admin' && me.peran !== 'ADMIN') name = 'dashboard';
-  tab = name;
-  const tabs = [['dashboard', 'Dashboard'], ['ibpr', 'IBPR / Peluang'], ['register', 'Risk Register'], ['jsa', 'JSA']];
-  if (me.peran === 'ADMIN') tabs.push(['admin', 'Admin']);
-  tabs.push(['about', 'Versi']);
-  $('nav').hidden = false;
-  $('nav').replaceChildren(...tabs.map(([id, t]) => h('button', { className: id === name ? 'on' : '', onclick: () => go(id) }, t)));
-  show(card(null, 'Memuat...'));
-  ({ dashboard: pageDashboard, ibpr: pageIbpr, register: pageRegister, jsa: pageJsa, admin: pageAdmin, about: pageAbout })[name]().catch(e => show(card('Gagal memuat', e.message)));
-}
-function show(...nodes) { $('main').replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
-const depts = () => [...new Set(masters.filter(m => m.jenis === 'DEPARTEMEN').map(m => m.nama).concat(me.departemen).filter(Boolean))];
-const lintas = () => ['HSE', 'ADMIN'].includes(me.peran);
-
-/* ---------- dashboard ---------- */
-async function pageDashboard() {
-  const d = await api('dashboard');
-  if (tab !== 'dashboard') return;
-  show(
-    card('Risiko terbuka per level', h('div', { className: 'grid' }, Object.entries(d.register_per_level).map(([k, v]) => h('div', { className: 'sub ' + k }, h('h2', {}, String(v)), k)))),
-    card('Per departemen', table(['Departemen', 'Jumlah'], Object.entries(d.register_per_departemen))),
-    card('Status IBPR', table(['Status', 'Jumlah'], Object.entries(d.ibpr_per_status))),
-    card('Tindakan lewat tenggat', table(['Uraian', 'PIC', 'Tenggat'], d.tindakan_lewat_tenggat.map(c => [c.uraian, c.pic, c.tenggat])))
-  );
-}
-
-/* ---------- aksi approval (dipakai IBPR & JSA) ---------- */
-function workflowBar(kind, doc, reload, edit) {
-  const bar = h('div', { className: 'row' }), note = { catatan: '' };
-  const mine = doc.dibuat_oleh === me.nama || me.peran === 'ADMIN';
-  const run = async (action, extra, msg) => { await api(kind + '.' + action, { id: doc.id, updated_at: doc.updated_at, ...extra }); toast(msg); await reload(); };
-  if (doc.status === 'Draft' && mine) bar.append(btn('Ubah', edit), btn('Ajukan review', () => run('submit', {}, 'Diajukan ke HSE'), 'p'));
-  const review = doc.status === 'Review HSE' && me.peran === 'HSE';
-  const approve = doc.status === 'Approval' && me.peran === 'SUPERVISOR' && me.departemen === doc.departemen;
-  if (review || approve) {
-    const action = review ? 'review' : 'approve';
-    bar.append(field('Catatan (wajib bila dikembalikan)', note, 'catatan'),
-      btn(review ? 'Lolos review' : 'Setujui', () => run(action, { keputusan: 'setuju', ...note }, 'Tersimpan'), 'p'),
-      btn('Kembalikan', () => run(action, { keputusan: 'kembalikan', ...note }, 'Dikembalikan'), 'd'));
-  }
-  if (doc.status === 'Aktif' && (lintas() || me.departemen === doc.departemen))
-    bar.append(btn('Buat revisi', async () => { const n = await api(kind + '.revise', { id: doc.id }); toast('Revisi dibuat'); edit(n); }));
-  return bar;
-}
-const info = doc => h('p', {}, tag(doc.status), ' Rev ' + doc.revisi + ' · dibuat ' + doc.dibuat_oleh +
-  (doc.direview_oleh ? ' · direview ' + doc.direview_oleh : '') + (doc.disetujui_oleh ? ' · disetujui ' + doc.disetujui_oleh : ''),
-  doc.catatan ? h('span', {}, h('br'), 'Catatan: ' + doc.catatan) : null);
-
-/* ---------- IBPR ---------- */
-async function pageIbpr() {
-  const list = await api('ibpr.list');
-  if (tab !== 'ibpr') return;
-  show(card('IBPR / Peluang',
-    h('div', { className: 'row' }, btn('+ IBPR baru', () => formIbpr({ departemen: me.departemen, lokasi: '', items: [newItem()] }), 'p')),
-    table(['Departemen', 'Lokasi', 'Rev', 'Status', ''], list.reverse().map(d => [d.departemen, d.lokasi, d.revisi, tag(d.status), btn('Buka', () => viewIbpr(d.id))]))));
-}
-const newItem = () => ({ jenis: 'R', kategori: 'OHS', kondisi: 'Rutin', controls: [] });
-const level = (jenis, s, p) => {
-  const n = s * p; if (!n) return '';
-  if (jenis === 'O') return n >= 20 ? 'Extreme' : n >= 10 ? 'High' : n >= 5 ? 'Medium' : 'Low';
-  return n >= 15 ? 'Extreme' : n >= 10 ? 'High' : n >= 5 ? 'Medium' : 'Low';
+const API='ISI_URL_EXEC',CLIENT_ID='ISI_CLIENT_ID';let token,me,P;
+async function api(action,data={}){const o=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,idToken:token,data})})).json();if(!o.ok)throw Error(o.error);return o.data}
+onunhandledrejection=e=>alert(e.reason.message);
+function el(t,a={},...k){const e=Object.assign(document.createElement(t),a);e.append(...k);return e}
+const btn=(t,f)=>el('button',{textContent:t,onclick:async e=>{e.target.disabled=true;try{await f()}finally{e.target.disabled=false}}});
+const opsi=(list)=>list.map(([v,t])=>el('option',{value:v},t));
+function form(fields){const f={},box=el('div');for(const[k,label,type,list]of fields){const i=list?el('select',{},...opsi([['','- pilih -'],...list])):el(type=='textarea'?'textarea':'input',type&&type!='textarea'?{type}:{});f[k]=i;box.append(el('label',{},label,i))}return{box,f,val:()=>Object.fromEntries(Object.entries(f).map(([k,i])=>[k,i.value]))}}
+const orang=l=>l.map(x=>[x.email,x.nama+' ('+x.departemen+')']),dep=()=>P.departemen.map(d=>[d.nama,d.nama]);
+function tabel(items){return el('table',{},...items.map(i=>el('tr',{},el('td',{},btn(i.judul,()=>buka(i))),el('td',{},i.tipe.toUpperCase()),el('td',{},i.departemen+', '+i.lokasi),el('td',{},i.status))))}
+const views={
+async Tugas(){const d=await api('tugas.dashboard');m.append(el('h2',{},'Menunggu tindakan saya ('+d.saya.length+')'),d.saya.length?tabel(d.saya):'Tidak ada antrean.',el('h2',{},'Rekap per petugas'));
+ for(const r of d.rekap){const s=el('details',{},el('summary',{},`${r.nama} (${r.peran}): ${r.jumlah} belum ${r.peran=='HSE'?'direview':'disetujui'}`),tabel(r.items));m.append(s)}},
+async Permit(){const[c,j,l]=await Promise.all([api('permit.checklist'),api('jsa.list',{status:'Aktif'}),api('permit.list')]);
+ const x=form([['jenis','Jenis permit','',[...new Set(c.map(i=>i.induk))].map(v=>[v,v])],['departemen','Departemen','',dep()],['lokasi','Lokasi'],['uraian','Uraian pekerjaan','textarea'],['jsa_id','JSA aktif','',j.map(v=>[v.id,v.no_jsa+' '+v.nama_pekerjaan])],['pekerja','Nama pekerja','textarea'],['apd','APD'],['mulai','Mulai','datetime-local'],['selesai','Selesai','datetime-local'],['pengawas','Pengawas','',orang(P.pengawas)],['hse','Personil HSE','',orang(P.hse)]]);
+ const ck=el('div');let cs=[];x.f.jenis.onchange=()=>{cs=c.filter(i=>i.induk=='Umum'||i.induk==x.f.jenis.value).map(i=>[i.nama,el('select',{},...opsi([['','- belum -'],['Ya','Ya'],['NA','Tidak berlaku']]))]);ck.replaceChildren(...cs.map(([n,s])=>el('label',{},n,s)))};
+ m.append(el('h2',{},'Buat Work Permit'),x.box,ck,btn('Ajukan permit',async()=>{const d=await api('permit.save',{...x.val(),checklist:cs.map(([item,s])=>({item,jawab:s.value}))});try{await api('permit.submit',d)}catch(e){buka({tipe:'permit',id:d.id});throw Error('Tersimpan sebagai Draft. '+e.message)}tampil('Permit')}),
+ el('h2',{},'Daftar permit'),tabel(l.map(d=>({tipe:'permit',id:d.id,judul:d.no_permit,departemen:d.departemen,lokasi:d.lokasi,status:d.status+(d.kedaluwarsa?' (kedaluwarsa)':'')}))))},
+async 'Unduh IBPR'(){const x=form([['departemen','Departemen','',dep()],['lokasi','Lokasi'],['jenis','Risiko / peluang','',[['R','Risiko'],['O','Peluang']]],['level','Level','',['Low','Medium','High','Extreme'].map(v=>[v,v])],['nilai_min','Nilai minimum','number'],['nilai_max','Nilai maksimum','number'],['format','Format','',[['xlsx','Excel'],['pdf','PDF']]]]);
+ m.append(x.box,btn('Unduh form',async()=>{const r=await api('ibpr.export',x.val());el('a',{href:`data:${r.mime};base64,${r.base64}`,download:r.nama}).click()}))},
+async Personel(){const u=await api('user.list');const x=form([['nama','Nama'],['email','Email Google','email'],['peran','Peran','',[['SUPERVISOR','Supervisor/Pengawas'],['HSE','Personil HSE'],['PENYUSUN','Penyusun'],['ADMIN','Admin']]],['departemen','Departemen','',dep()],['aktif','Aktif','',[['Y','Ya'],['N','Tidak']]]]);
+ m.append(x.box,btn('Simpan personel',async()=>{await api('user.save',x.val());P=await api('petugas.list');tampil('Personel')}),el('table',{},...u.map(v=>el('tr',{},el('td',{},btn(v.nama,()=>{for(const k in x.f)x.f[k].value=v[k]})),el('td',{},v.peran),el('td',{},v.departemen),el('td',{},v.aktif)))))}
 };
-function score(title, it, s, p, label) {
-  const out = h('div', {});
-  const upd = () => { const n = it[s] * it[p]; out.replaceChildren(title + ': ', n ? tag(level(it.jenis, it[s], it[p])) : '-', n ? ' ' + n : ''); };
-  upd();
-  return h('div', { className: 'sub' }, out, h('div', { className: 'grid' },
-    field(label + ' (1-5)', it, s, { options: S1, after: upd }), field('Kemungkinan (1-5)', it, p, { options: S1, after: upd })));
-}
-function formIbpr(doc) {
-  const box = h('div', {});
-  const draw = () => box.replaceChildren(...doc.items.map((it, n) => {
-    const O = it.jenis === 'O';
-    const sumber = [''].concat(masters.filter(m => m.jenis === 'SUMBER' && m.induk === it.kategori).map(m => m.nama));
-    return h('div', { className: 'card' },
-      h('h3', {}, 'Baris ' + (n + 1)),
-      h('div', { className: 'grid' },
-        field('Risiko (R) / Peluang (O)', it, 'jenis', { options: ['R', 'O'], after: draw }),
-        field('Proses', it, 'proses'), field('Aktivitas *', it, 'aktivitas'),
-        field('Kategori', it, 'kategori', { options: ['QUA', 'OHS', 'ENV'], after: () => { it.sumber = ''; draw(); } }),
-        field('Kondisi operasi', it, 'kondisi', { options: KONDISI }),
-        field('Sumber bahaya / aspek', it, 'sumber', { options: sumber }),
-        field(O ? 'Deskripsi peluang *' : 'Deskripsi bahaya *', it, 'deskripsi', { area: true }),
-        field('Potensi dampak', it, 'dampak', { area: true }),
-        field('Pihak terdampak', it, 'pihak'), field('Kepatuhan regulasi', it, 'kepatuhan')),
-      score(O ? 'Nilai peluang' : 'Risiko awal', it, 's_awal', 'p_awal', O ? 'Benefit' : 'Keparahan'),
-      h('div', { className: 'sub' }, h('h3', {}, O ? 'Tindak lanjut' : 'Pengendalian'),
-        it.controls.map((c, i) => h('div', { className: 'sub' }, h('div', { className: 'grid' },
-          field('Jenis', c, 'jenis', { options: ['ada', 'tambahan'] }),
-          !O && field('Hierarki', c, 'hierarki', { options: HIERARKI }),
-          field('Uraian *', c, 'uraian'), field('PIC (nama)', c, 'pic'), field('Tenggat', c, 'tenggat', { type: 'date' })),
-          h('div', { className: 'row' }, btn('Hapus kendali', () => { it.controls.splice(i, 1); draw(); }, 'd')))),
-        h('div', { className: 'row' }, btn('+ Kendali', () => { it.controls.push(O ? { jenis: 'tambahan' } : { jenis: 'ada', hierarki: 'Administratif' }); draw(); }))),
-      !O && score('Risiko sisa', it, 's_sisa', 'p_sisa', 'Keparahan'),
-      !O && score('Target risiko (wajib bila sisa High/Extreme)', it, 's_target', 'p_target', 'Keparahan'),
-      h('div', { className: 'row' }, btn('Hapus baris', () => { if (confirm('Hapus baris ini?')) { doc.items.splice(n, 1); draw(); } }, 'd')));
-  }));
-  draw();
-  show(card(doc.id ? 'Ubah IBPR' : 'IBPR baru',
-      h('div', { className: 'grid' },
-        (lintas() || !doc.departemen) && !Number(doc.revisi || 0) ? field('Departemen *', doc, 'departemen', { list: 'depts' }) : h('label', {}, 'Departemen', h('input', { value: doc.departemen, disabled: true })),
-        field('Lokasi *', doc, 'lokasi')),
-      h('datalist', { id: 'depts' }, depts().map(d => h('option', { value: d })))),
-    box,
-    card(null, h('div', { className: 'row' },
-      btn('+ Baris', () => { doc.items.push(newItem()); draw(); }),
-      btn('Simpan draft', async () => { const s = await api('ibpr.save', doc); toast('Tersimpan'); await viewIbpr(s.id); }, 'p'),
-      btn('Batal', () => go('ibpr')))));
-}
-async function viewIbpr(id) {
-  const d = await api('ibpr.get', { id });
-  const rows = d.items.map(i => [
-    h('div', {}, h('b', {}, i.aktivitas), h('br'), i.jenis + ' · ' + i.kategori + ' · ' + i.kondisi),
-    h('pre', {}, i.deskripsi + (i.dampak ? '\nDampak: ' + i.dampak : '')),
-    h('div', {}, tag(i.level_awal), ' ' + i.nilai_awal),
-    h('div', {}, i.controls.map(c => {
-      const can = d.status === 'Aktif' && ((c.pic && c.pic.toLowerCase() === me.nama.toLowerCase()) || me.peran === 'HSE' || (me.peran === 'SUPERVISOR' && me.departemen === d.departemen));
-      const next = c.status === 'Selesai' ? 'Terbuka' : 'Selesai';
-      return h('div', {}, '• ' + c.uraian + ' [' + c.jenis + (c.hierarki ? ', ' + c.hierarki : '') + ']' + (c.pic ? ' ' + c.pic : '') + (c.tenggat ? ' s/d ' + c.tenggat : '') + ' · ' + c.status + ' ',
-        can ? btn('Tandai ' + next, async () => { await api('control.status', { id: c.id, status: next }); await viewIbpr(id); }) : null);
-    })),
-    i.jenis === 'R' ? h('div', {}, tag(i.level_sisa), ' ' + i.nilai_sisa) : (i.diterima === 'Ya' ? 'Ditindaklanjuti' : '-')
-  ]);
-  show(card('IBPR ' + d.departemen + ' · ' + d.lokasi, info(d), workflowBar('ibpr', d, () => viewIbpr(id), n => formIbpr(n && n.id ? n : d))),
-    card(null, table(['Aktivitas', 'Bahaya / Peluang', 'Awal', 'Kendali', 'Sisa'], rows), h('div', { className: 'row' }, btn('Kembali', () => go('ibpr')), btn('Cetak', () => print()))));
-}
-
-/* ---------- Risk Register ---------- */
-async function pageRegister() {
-  const list = await api('register.list');
-  if (tab !== 'register') return;
-  const can = ['HSE', 'SUPERVISOR'].includes(me.peran);
-  show(card('Risk Register',
-    can && h('div', { className: 'row' }, btn('+ Input manual', () => formRegister({ departemen: me.departemen, jenis: 'R', sumber: 'Inspeksi' }), 'p')),
-    table(['Level', 'Uraian', 'Departemen', 'Sumber', 'PIC / review', 'Status', ''], list.sort((a, b) => b.nilai - a.nilai).map(r => [
-      h('div', {}, tag(r.level), ' ' + r.nilai), h('div', {}, r.uraian, h('br'), h('span', { className: 'muted' }, r.kontrol)), r.departemen, r.sumber,
-      r.pic + ' ' + r.tanggal_review, r.status, can && (me.peran === 'HSE' || r.departemen === me.departemen) ? btn('Ubah', () => formRegister(r)) : ''
-    ]))));
-}
-function formRegister(r) {
-  show(card(r.id ? 'Ubah risiko' : 'Risiko baru', h('div', { className: 'grid' },
-    !r.id && field('Sumber', r, 'sumber', { options: ['Inspeksi', 'Insiden', 'HRA', 'Lingkungan', 'Lainnya'] }),
-    !r.id && field('No referensi sumber', r, 'sumber_id'),
-    !r.id && field('Jenis', r, 'jenis', { options: ['R', 'O'] }),
-    !r.id && field('Departemen *', r, 'departemen'),
-    field('Uraian *', r, 'uraian', { area: true }), field('Kontrol', r, 'kontrol', { area: true }),
-    field('Keparahan / benefit *', r, 's', { options: S1 }), field('Kemungkinan *', r, 'p', { options: S1 }),
-    field('PIC (nama)', r, 'pic'), field('Tanggal review', r, 'tanggal_review', { type: 'date' }),
-    r.id && field('Status', r, 'status', { options: ['Terbuka', 'Perlu Review', 'Ditutup'] })),
-    r.sumber === 'IBPR' && h('p', { className: 'muted' }, 'Baris dari IBPR akan diperbarui lagi saat revisi IBPR disetujui.'),
-    h('div', { className: 'row' }, btn('Simpan', async () => { await api('register.save', r); toast('Tersimpan'); go('register'); }, 'p'), btn('Batal', () => go('register')))));
-}
-
-/* ---------- JSA ---------- */
-async function pageJsa() {
-  const list = await api('jsa.list');
-  if (tab !== 'jsa') return;
-  show(card('Job Safety Analysis',
-    h('div', { className: 'row' }, btn('+ JSA baru', () => formJsa({ departemen: me.departemen, tanggal: new Date().toLocaleDateString('sv'),
-      apd: 'Helm, sepatu (wajib); kacamata, ear plug, masker debu, sarung tangan, rompi pantul (jika diperlukan)', langkah: [newStep()] }), 'p')),
-    table(['No JSA', 'Pekerjaan', 'Departemen', 'Rev', 'Status', ''], list.reverse().map(d => [d.no_jsa, d.nama_pekerjaan, d.departemen, d.revisi, tag(d.status), btn('Buka', () => viewJsa(d.id))]))));
-}
-const newStep = () => ({ uraian: '', bahaya: [{ uraian: '', tindakan: [''] }] });
-function formJsa(doc) {
-  const box = h('div', {});
-  const draw = () => box.replaceChildren(...doc.langkah.map((l, i) => card('Langkah ' + (i + 1),
-    field('Urutan langkah kerja *', l, 'uraian'),
-    l.bahaya.map((b, j) => {
-      const t = { teks: b.tindakan.join('\n') };
-      return h('div', { className: 'sub' }, h('div', { className: 'grid' },
-        field('Bahaya terkait *', b, 'uraian', { area: true }),
-        field('Tindakan pencegahan (satu per baris) *', t, 'teks', { area: true, after: () => b.tindakan = t.teks.split('\n').filter(x => x.trim()) })),
-        h('div', { className: 'row' }, btn('Hapus bahaya', () => { l.bahaya.splice(j, 1); draw(); }, 'd')));
-    }),
-    h('div', { className: 'row' }, btn('+ Bahaya', () => { l.bahaya.push({ uraian: '', tindakan: [] }); draw(); }),
-      btn('Hapus langkah', () => { if (confirm('Hapus langkah ini?')) { doc.langkah.splice(i, 1); draw(); } }, 'd')))));
-  draw();
-  const F = (label, key, o) => field(label, doc, key, o);
-  show(card(doc.id ? 'Ubah JSA' : 'JSA baru', h('div', { className: 'grid' },
-      F('No JSA *', 'no_jsa'), F('Tanggal', 'tanggal', { type: 'date' }), F('Nama pekerjaan *', 'nama_pekerjaan'), F('Nama jabatan', 'nama_jabatan'),
-      lintas() || !doc.departemen ? F('Seksi/Departemen *', 'departemen') : h('label', {}, 'Seksi/Departemen', h('input', { value: doc.departemen, disabled: true })),
-      F('Jabatan superior', 'jabatan_superior'), F('Lokasi kerja *', 'lokasi'), F('APD', 'apd', { area: true }))),
-    box,
-    card(null, h('div', { className: 'row' }, btn('+ Langkah', () => { doc.langkah.push(newStep()); draw(); }),
-      btn('Simpan draft', async () => { const s = await api('jsa.save', doc); toast('Tersimpan'); await viewJsa(s.id); }, 'p'), btn('Batal', () => go('jsa')))));
-}
-async function viewJsa(id) {
-  const d = await api('jsa.get', { id });
-  show(card('ANALISIS KESELAMATAN KERJA (JSA) · ' + d.no_jsa, info(d),
-      table(['', ''], [['Nama pekerjaan', d.nama_pekerjaan], ['Tanggal', d.tanggal], ['Jabatan', d.nama_jabatan], ['Departemen', d.departemen], ['Superior', d.jabatan_superior], ['Lokasi', d.lokasi], ['APD', d.apd]]),
-      workflowBar('jsa', d, () => viewJsa(id), n => formJsa(n && n.id ? n : d))),
-    card(null, table(['Langkah kerja', 'Bahaya', 'Tindakan pencegahan'], d.langkah.flatMap((l, i) =>
-      (l.bahaya.length ? l.bahaya : [{ uraian: '-', tindakan: [] }]).map((b, j) => [j ? '' : (i + 1) + '. ' + l.uraian, b.uraian, h('pre', {}, b.tindakan.join('\n'))]))),
-      h('div', { className: 'row' }, btn('Kembali', () => go('jsa')), btn('Cetak', () => print()))));
-}
-
-/* ---------- Admin & versi ---------- */
-async function pageAdmin() {
-  masters = await api('master.list');
-  if (tab !== 'admin') return;
-  const m = { jenis: 'DEPARTEMEN' };
-  show(card('Daftar departemen', h('div', { className: 'grid' }, field('Kode', m, 'kode'), field('Nama departemen', m, 'nama')),
-    h('div', { className: 'row' }, btn('Tambah', async () => { await api('master.save', m); masters = await api('master.list'); toast('Tersimpan'); renderMe(); go('admin'); }, 'p')),
-    table(['Kode', 'Nama'], masters.filter(x => x.jenis === 'DEPARTEMEN').map(x => [x.kode, x.nama]))));
-}
-async function pageAbout() {
-  const v = await api('version');
-  if (tab !== 'about') return;
-  show(card('Front end v' + FE_VERSION, table(['Versi', 'Tanggal', 'Perubahan'], FE_CHANGELOG)),
-    card('Back end v' + v.versi, table(['Versi', 'Tanggal', 'Perubahan'], v.changelog.map(c => [c.versi, c.tanggal, c.isi]))));
-}
-
-showVersion();
-start();
+async function buka(i){const d=await api(i.tipe+'.get',{id:i.id});const note=el('textarea',{placeholder:'Catatan (wajib bila dikembalikan)'});
+ const isi=el('pre',{},JSON.stringify(d,(k,v)=>/(^|_)id$|_json$|updated_at/.test(k)?undefined:v,2));m.replaceChildren(el('h2',{},d.no_permit||d.no_jsa||d.id),isi);
+ const aksi=d.status=='Review HSE'&&me.peran=='HSE'?'review':d.status=='Approval'&&me.peran=='SUPERVISOR'?'approve':'';
+ if(aksi)m.append(note,...[['setuju','Setujui'],['kembalikan','Kembalikan']].map(([k,t])=>btn(t,async()=>{await api(i.tipe+'.'+aksi,{id:d.id,updated_at:d.updated_at,keputusan:k,catatan:note.value});tampil('Tugas')})));
+ if(i.tipe=='permit'&&d.status=='Aktif')m.append(btn('Tutup permit',async()=>{await api('permit.close',{id:d.id});tampil('Permit')}))}
+async function tampil(n){m.replaceChildren();for(const b of nav.children)b.toggleAttribute('aria-current',b.textContent==n);await views[n]()}
+onload=()=>{if(!window.google?.accounts){m.textContent='Login Google tidak bisa dimuat. Buka halaman ini dari GitHub Pages (bukan dari preview), lalu periksa internet atau pemblokir iklan.';return}
+if(API.startsWith('ISI_')||CLIENT_ID.startsWith('ISI_')){m.textContent='Isi API dan CLIENT_ID di index.html terlebih dahulu.';return}
+google.accounts.id.initialize({client_id:CLIENT_ID,callback:async r=>{token=r.credential;me=await api('me');P=await api('petugas.list');login.hidden=true;
+ nav.replaceChildren(...Object.keys(views).filter(n=>n!='Personel'||me.peran=='ADMIN').map(n=>btn(n,()=>tampil(n))));tampil('Tugas')}});google.accounts.id.renderButton(login,{})};
 </script>
-</body>
-</html>

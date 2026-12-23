@@ -37,6 +37,9 @@ th{font-size:12px;color:#546577}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92%;padding:10px 16px;border-radius:8px;color:#fff;background:#1c2733;z-index:9}
 #msg.err{background:#b3261e}
 .muted{color:#6b7c8d}
+.ttd{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}.ttd figure{margin:0;text-align:center}.ttd img{width:130px;display:block;margin:4px auto}
+.bar-auto{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+@media print{header,nav,button,#msg,.bar-auto{display:none!important}.ttd figure{break-inside:avoid}}
 pre{white-space:pre-wrap;font:inherit;margin:0}
 .donut{width:160px;height:160px;border-radius:50%;position:relative;flex:none}
 .donut::after{content:attr(data-total);position:absolute;inset:36px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700}
@@ -61,8 +64,8 @@ pre{white-space:pre-wrap;font:inherit;margin:0}
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEbNVU9ljGSRLxSL6bROT1zKmcWsFiXz6YGL-KFDhD6Py4UZ4H1P-bWW_VBGucDMo/exec';
 // ===============================
 
-const FE_VERSION = '0.6.0';
-const FE_CHANGELOG = [['0.6.0', '2026-12-23', 'Dropdown nama, grafik dashboard per site, ubah dan hapus data, daftar Penyusun dan Site.'], ['0.5.0', '2026-12-23', 'Peran mengikuti nama terdaftar, PIN, Risk Register dengan filter dan semua level.'], ['0.4.0', '2026-12-23', 'Unduh Form IBPR (Excel) dengan filter (termasuk lokasi), Permit to Work, nomor JSA otomatis, daftar Supervisor & HSE, dashboard Persetujuan.'], ['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
+const FE_VERSION = '0.7.0';
+const FE_CHANGELOG = [['0.7.0', '2026-12-23', 'Unduh JSA ke Word sesuai form, tanda tangan QR, simpan otomatis isian di perangkat.'], ['0.6.0', '2026-12-23', 'Dropdown nama, grafik dashboard per site, ubah dan hapus data, daftar Penyusun dan Site.'], ['0.5.0', '2026-12-23', 'Peran mengikuti nama terdaftar, PIN, Risk Register dengan filter dan semua level.'], ['0.4.0', '2026-12-23', 'Unduh Form IBPR (Excel) dengan filter (termasuk lokasi), Permit to Work, nomor JSA otomatis, daftar Supervisor & HSE, dashboard Persetujuan.'], ['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
 const HIERARKI = ['Eliminasi', 'Substitusi', 'Rekayasa', 'Administratif', 'APD'];
 const KONDISI = ['Rutin', 'Non-Rutin', 'Normal', 'Abnormal', 'Darurat'];
 const S1 = ['', '1', '2', '3', '4', '5'];
@@ -76,6 +79,1266 @@ try { me.pin = sessionStorage.getItem('rm_pin') || ''; } catch (e) {}
 let kode = store('rm_kode') || '', masters = [], beVersion = '-', tab = 'dashboard';
 
 /* ---------- alat bantu (semua teks lewat textContent, aman dari XSS) ---------- */
+/* QR:BEGIN - QRCode for JavaScript, (c) 2009 Kazuhiko Arase, lisensi MIT. The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+const QRCode = (() => { const M = {}, C = {};
+M['./QR8bitByte'] = function (module, require) {
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M['./QRBitBuffer'] = function (module, require) {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M['./QRErrorCorrectLevel'] = function (module, require) {
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M['./QRMaskPattern'] = function (module, require) {
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M['./QRMath'] = function (module, require) {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M['./QRMode'] = function (module, require) {
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M['./QRPolynomial'] = function (module, require) {
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M['./QRRSBlock'] = function (module, require) {
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M['./QRUtil'] = function (module, require) {
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M['./index'] = function (module, require) {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+const req = n => { if (!C[n]) { const m = { exports: {} }; C[n] = m; M[n](m, req); } return C[n].exports; };
+return req('./index'); })();
+/* QR:END */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -159,7 +1422,7 @@ function renderMe() {
     renderMe(); simpanMe();
     // Cek PIN dan peran ke server.
     if (me.nama) { try { const u = await api('me'); me.peran = u.peran; me.departemen = u.departemen; simpanMe(); renderMe(); } catch (e) { toast(e.message, true); } }
-    go(tab);
+    if (!form) go(tab);
   };
   nama.onchange = () => {
     let v = nama.value;
@@ -176,6 +1439,8 @@ function renderMe() {
     h('datalist', { id: 'mydepts' }, depts().map(d => h('option', { value: d }))));
 }
 async function start() {
+  const q = new URLSearchParams(location.search).get('ttd');
+  if (q) return halamanVerifikasi(q);
   try {
     masters = await api('master.list');
     renderMe(); go('dashboard');
@@ -192,7 +1457,7 @@ function go(name) {
   show(card(null, 'Memuat...'));
   ({ dashboard: pageDashboard, pending: pagePending, ibpr: pageIbpr, register: pageRegister, jsa: pageJsa, ptw: pagePtw, admin: pageAdmin, about: pageAbout })[name]().catch(e => show(card('Gagal memuat', e.message)));
 }
-function show(...nodes) { $('main').replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
+function show(...nodes) { simpanDraft(); form = null; $('main').replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
 const depts = () => [...new Set(masters.filter(m => m.jenis === 'DEPARTEMEN').map(m => m.nama).concat(me.departemen).filter(Boolean))];
 const semuaNama = () => [...new Set(masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR', 'PENYUSUN'].includes(m.jenis)).map(m => m.nama))].sort();
 const orang = peran => masters.filter(m => m.jenis === peran);
@@ -245,6 +1510,7 @@ async function pageDashboard() {
   const sites = perSite(items), totals = sites.map(s => aktivitasUnik(s.items)), total = totals.reduce((a, b) => a + b, 0), max = Math.max(total, 0);
   const kosong = h('p', { className: 'muted' }, 'Belum ada IBPR Aktif.');
   show(
+    kartuDraft(),
     card('Persentase risiko per level: semua site', items.length ? donut(items) : kosong),
     card('Persentase risiko per level: per site', sites.length ? sites.map(s => barLevel(s.nama, s.items)) : kosong.cloneNode(true)),
     card('Total aktivitas: semua site dan per site', total ? [barTotal('Semua site', total, max), ...sites.map((s, i) => barTotal(s.nama, totals[i], max))] : kosong.cloneNode(true),
@@ -291,7 +1557,7 @@ const info = doc => h('p', {}, tag(doc.status), ' Rev ' + doc.revisi + ' · dibu
 async function pageIbpr() {
   const list = await api('ibpr.list');
   if (tab !== 'ibpr') return;
-  show(downloadCard(list), card('IBPR / Peluang',
+  show(kartuDraft('ibpr'), downloadCard(list), card('IBPR / Peluang',
     h('div', { className: 'row' }, btn('+ IBPR baru', () => formIbpr({ departemen: me.departemen, lokasi: '', items: [newItem()] }), 'p')),
     table(['Departemen', 'Lokasi', 'Rev', 'Status', ''], list.reverse().map(d => [d.departemen, d.lokasi, d.revisi, tag(d.status), btn('Buka', () => viewIbpr(d.id))]))));
 }
@@ -309,6 +1575,7 @@ function score(title, it, s, p, label) {
     field(label + ' (1-5)', it, s, { options: S1, after: upd }), field('Kemungkinan (1-5)', it, p, { options: S1, after: upd })));
 }
 function formIbpr(doc) {
+  doc = cekDraft('ibpr', doc);
   const box = h('div', {});
   const draw = () => box.replaceChildren(...doc.items.map((it, n) => {
     const O = it.jenis === 'O';
@@ -345,8 +1612,9 @@ function formIbpr(doc) {
     box,
     card(null, h('div', { className: 'row' },
       btn('+ Baris', () => { doc.items.push(newItem()); draw(); }),
-      btn('Simpan draft', async () => { const s = await api('ibpr.save', doc); toast('Tersimpan'); await viewIbpr(s.id); }, 'p'),
+      btn('Simpan draft', async () => { const s = await api('ibpr.save', doc); selesaiDraft(doc); toast('Tersimpan'); await viewIbpr(s.id); }, 'p'),
       btn('Batal', () => go('ibpr')))));
+  pasangForm('ibpr', doc);
 }
 async function viewIbpr(id) {
   const d = await api('ibpr.get', { id });
@@ -363,7 +1631,7 @@ async function viewIbpr(id) {
     i.jenis === 'R' ? h('div', {}, tag(i.level_sisa), ' ' + i.nilai_sisa) : (i.diterima === 'Ya' ? 'Ditindaklanjuti' : '-')
   ]);
   show(card('IBPR ' + d.departemen + ' · ' + d.lokasi, info(d), workflowBar('ibpr', d, () => viewIbpr(id), n => formIbpr(n && n.id ? n : d))),
-    card(null, table(['Aktivitas', 'Bahaya / Peluang', 'Awal', 'Kendali', 'Sisa'], rows), h('div', { className: 'row' }, btn('Kembali', () => go('ibpr')), btn('Cetak', () => print()))));
+    card(null, table(['Aktivitas', 'Bahaya / Peluang', 'Awal', 'Kendali', 'Sisa'], rows), ttdBlok('ibpr', id), h('div', { className: 'row' }, btn('Kembali', () => go('ibpr')), btn('Cetak', () => print()))));
 }
 
 /* ---------- Unduh Form IBPR (Excel) ---------- */
@@ -387,32 +1655,32 @@ function downloadCard(docs) {
     h('div', { className: 'row' }, btn('Unduh Excel', async () => {
       const rows = await api('ibpr.export', f);
       if (!rows.length) return toast('Tidak ada data yang cocok dengan filter', true);
-      const a = h('a', { href: URL.createObjectURL(buildIbprXlsx(rows, f)), download: 'Form IBPR ' + (f.departemen || 'Semua') + ' ' + new Date().toLocaleDateString('sv') + '.xlsx' });
+      const a = h('a', { href: URL.createObjectURL(buildIbprXlsx(rows, f, await api('ttd.get', { jenis: 'ibpr', ids: [...new Set(rows.map(i => i.ibpr_id))] }))), download: 'Form IBPR ' + (f.departemen || 'Semua') + ' ' + new Date().toLocaleDateString('sv') + '.xlsx' });
       document.body.append(a); a.click(); a.remove();
       toast(rows.length + ' baris diunduh');
     }, 'p')));
 }
 
 /* Penulis .xlsx sederhana tanpa library. Semua teks disimpan sebagai teks, bukan rumus. */
-function zip(files) {
+function zip(files, type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
   const enc = new TextEncoder(), table = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   const crc = b => { let c = 0xFFFFFFFF; for (const x of b) c = table[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
   const le = (...p) => { const out = []; for (const [v, n] of p) for (let i = 0; i < n; i++) out.push((v >>> (8 * i)) & 255); return new Uint8Array(out); };
   const parts = [], dir = []; let off = 0;
   for (const [name, text] of files) {
-    const nm = enc.encode(name), data = enc.encode(text), common = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [crc(data), 4], [data.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
+    const nm = enc.encode(name), data = typeof text === 'string' ? enc.encode(text) : text, common = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [crc(data), 4], [data.length, 4], [data.length, 4], [nm.length, 2], [0, 2]];
     const head = le([0x04034b50, 4], ...common);
     dir.push(le([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [off, 4]), nm);
     parts.push(head, nm, data); off += head.length + nm.length + data.length;
   }
   const size = dir.reduce((s, x) => s + x.length, 0);
   return new Blob([...parts, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [off, 4], [0, 2])],
-    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    { type });
 }
-function buildIbprXlsx(items, f) {
+function buildIbprXlsx(items, f, ttd = {}) {
   const X = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const col = n => n < 26 ? String.fromCharCode(65 + n) : 'A' + String.fromCharCode(39 + n);
-  const rows = [], merges = [];
+  const rows = [], merges = [], tinggi = { 0: 20, 1: 20, 7: 20, 8: 30 };
   // style: 0 biasa, 1 judul, 2 kepala tabel, 3 isi, 4 Low, 5 Medium, 6 High, 7 Extreme
   const put = (r, c, v, s = 3) => { (rows[r] = rows[r] || [])[c] = { v, s }; };
   const one = v => { const u = [...new Set(items.map(v))]; return u.length === 1 ? u[0] : 'Beberapa (lihat keterangan)'; };
@@ -436,17 +1704,40 @@ function buildIbprXlsx(items, f) {
       R ? num(i.s_sisa) : '', R ? num(i.p_sisa) : '', R ? num(i.nilai_sisa) : '', R ? i.diterima : '', kendali(i, 'tambahan'),
       d.departemen + ' · ' + d.lokasi + ' · Rev ' + d.revisi + ' · ' + d.status + (d.disetujui_oleh ? ' · disetujui ' + d.disetujui_oleh : '') + (i.nilai_target ? ' · target ' + i.nilai_target : '')];
     vals.forEach((v, c) => put(9 + n, c, v, c === 13 ? style(i.level_awal) : c === 18 && R ? style(i.level_sisa) : 3));
+    // tinggi baris ditetapkan agar gambar QR di bawahnya tidak bergeser
+    const lebar = [5, 16, 22, 9, 22, 30, 12, 6, 24, 16, 20, 12, 11, 7, 9, 34, 12, 11, 7, 9, 34, 30];
+    tinggi[9 + n] = 6 + 14 * Math.max(1, ...vals.map((v, c) => String(v ?? '').split('\n').reduce((a, t) => a + Math.max(1, Math.ceil(t.length / (lebar[c] * 0.95))), 0)));
   });
+  // Tanda tangan QR per dokumen, di bawah tabel
+  const gambar = [];
+  let r = 10 + items.length;
+  const ids = [...new Set(items.map(i => i.ibpr_id))].filter(id => ttd[id] && ttd[id].tanda.length);
+  if (ids.length) {
+    put(r, 1, 'Tanda Tangan Persetujuan (pindai QR untuk verifikasi)', 0); r++;
+    const kol = { S: 2, R: 5, A: 15 };
+    for (const id of ids) {
+      const t = ttd[id];
+      put(r, 1, 'Dokumen', 2); put(r, 2, 'Disusun oleh', 2); put(r, 5, 'Direview HSE', 2); put(r, 15, 'Disetujui Supervisor', 2); r++;
+      put(r, 1, t.departemen + ' · ' + t.judul + ' · Rev ' + t.revisi);
+      put(r, 2, ''); put(r, 5, ''); put(r, 15, ''); tinggi[r] = 84;
+      for (const x of t.tanda) {
+        if (!(x.peran in kol)) continue;
+        gambar.push({ r, c: kol[x.peran], png: qrPng('ibpr', id, x) });
+        put(r + 1, kol[x.peran], x.nama + (x.waktu ? '\n' + waktuLokal(x.waktu) : ''));
+      }
+      tinggi[r + 1] = 28; r += 3;
+    }
+  }
   const widths = [5, 16, 22, 9, 22, 30, 12, 6, 24, 16, 20, 12, 11, 7, 9, 34, 12, 11, 7, 9, 34, 30];
-  const sheet = '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>' +
+  const sheet = '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetFormatPr defaultRowHeight="14" customHeight="1"/><cols>' +
     widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>' +
-    Array.from(rows, (r, ri) => `<row r="${ri + 1}">` + Array.from(r || [], (c, ci) => {
+    Array.from(rows, (r, ri) => `<row r="${ri + 1}"${tinggi[ri] ? ` ht="${tinggi[ri]}" customHeight="1"` : ''}>` + Array.from(r || [], (c, ci) => {
       if (!c) return '';
       const ref = col(ci) + (ri + 1);
       return typeof c.v === 'number' ? `<c r="${ref}" s="${c.s}"><v>${c.v}</v></c>` : `<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`;
     }).join('') + '</row>').join('') +
     '</sheetData><mergeCells count="' + merges.length + '">' + merges.map(m => `<mergeCell ref="${m}"/>`).join('') +
-    '</mergeCells><pageMargins left="0.2" right="0.2" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    '</mergeCells><pageMargins left="0.2" right="0.2" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' + (gambar.length ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
   const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/></patternFill></fill>`;
   const xf = (font, fl, border, align) => `<xf numFmtId="0" fontId="${font}" fillId="${fl}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="${align ? 'center' : 'top'}"${align ? ' horizontal="center"' : ''} wrapText="${border ? 1 : 0}"/></xf>`;
   const styles = '<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
@@ -458,11 +1749,18 @@ function buildIbprXlsx(items, f) {
     '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const P = 'http://schemas.openxmlformats.org/', ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
   return zip([
-    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="${P}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/></Types>`],
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="${P}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${gambar.length ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : ''}<Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/></Types>`],
     ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${P}package/2006/relationships"><Relationship Id="rId1" Type="${P}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
     ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${P}spreadsheetml/2006/main" xmlns:r="${P}officeDocument/2006/relationships"><sheets><sheet name="IBPR" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">IBPR!$8:$9</definedName></definedNames></workbook>`],
     ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${P}package/2006/relationships"><Relationship Id="rId1" Type="${P}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${P}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml', styles], ['xl/worksheets/sheet1.xml', sheet]
+    ['xl/styles.xml', styles], ['xl/worksheets/sheet1.xml', sheet],
+    ...(gambar.length ? [
+      ['xl/worksheets/_rels/sheet1.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${P}package/2006/relationships"><Relationship Id="rId1" Type="${P}officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`],
+      ['xl/drawings/drawing1.xml', `<?xml version="1.0" encoding="UTF-8"?><xdr:wsDr xmlns:xdr="${P}drawingml/2006/spreadsheetDrawing" xmlns:a="${P}drawingml/2006/main" xmlns:r="${P}officeDocument/2006/relationships">` +
+        gambar.map((g, i) => `<xdr:oneCellAnchor><xdr:from><xdr:col>${g.c}</xdr:col><xdr:colOff>60000</xdr:colOff><xdr:row>${g.r}</xdr:row><xdr:rowOff>40000</xdr:rowOff></xdr:from><xdr:ext cx="990000" cy="990000"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 1}" name="QR ${i + 1}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join('') + '</xdr:wsDr>'],
+      ['xl/drawings/_rels/drawing1.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${P}package/2006/relationships">` + gambar.map((g, i) => `<Relationship Id="rId${i + 1}" Type="${P}officeDocument/2006/relationships/image" Target="../media/qr${i + 1}.png"/>`).join('') + '</Relationships>'],
+      ...gambar.map((g, i) => [`xl/media/qr${i + 1}.png`, g.png])
+    ] : [])
   ]);
 }
 
@@ -470,12 +1768,13 @@ function buildIbprXlsx(items, f) {
 async function pagePtw() {
   const [list, jenis, jsa] = await Promise.all([api('ptw.list'), api('ptw.jenis'), api('jsa.list', { status: 'Aktif' })]);
   if (tab !== 'ptw') return;
-  show(card('Permit to Work',
+  show(kartuDraft('ptw'), card('Permit to Work',
     h('div', { className: 'row' }, btn('+ Ajukan izin', () => formPtw({ departemen: me.departemen, persyaratan: [] }, jenis, jsa), 'p')),
     table(['No PTW', 'Jenis', 'Pekerjaan', 'Berlaku', 'Status', ''], list.reverse().map(d => [d.no_ptw, d.jenis, d.uraian, d.mulai.replace('T', ' ') + ' s/d ' + d.selesai.replace('T', ' '),
       h('div', {}, tag(d.status), d.kedaluwarsa ? h('span', { className: 'tag Extreme' }, 'Kedaluwarsa') : null), btn('Buka', () => viewPtw(d.id))]))));
 }
 function formPtw(doc, jenis, jsa) {
+  doc = cekDraft('ptw', doc);
   const box = h('div', {});
   const draw = () => {
     const pilih = jsa.filter(j => j.departemen === doc.departemen);
@@ -499,7 +1798,8 @@ function formPtw(doc, jenis, jsa) {
   };
   draw();
   show(card(doc.id ? 'Ubah izin ' + doc.no_ptw : 'Pengajuan izin kerja', h('p', { className: 'muted' }, 'Nomor izin dibuat otomatis. JSA harus sudah berstatus Aktif.')), box,
-    card(null, h('div', { className: 'row' }, btn('Simpan draft', async () => { const s = await api('ptw.save', doc); toast('Tersimpan'); await viewPtw(s.id); }, 'p'), btn('Batal', () => go('ptw')))));
+    card(null, h('div', { className: 'row' }, btn('Simpan draft', async () => { const s = await api('ptw.save', doc); selesaiDraft(doc); toast('Tersimpan'); await viewPtw(s.id); }, 'p'), btn('Batal', () => go('ptw')))));
+  pasangForm('ptw', doc);
 }
 async function viewPtw(id) {
   const [d, jenis, jsa] = await Promise.all([api('ptw.get', { id }), api('ptw.jenis'), api('jsa.list')]);
@@ -532,7 +1832,7 @@ async function viewPtw(id) {
         ['Pemohon', d.dibuat_oleh], ['Personil HSE', d.reviewer], ['Supervisor', d.approver], ['Diperiksa HSE', d.direview_oleh], ['Disetujui', d.disetujui_oleh], ['Diterbitkan', d.diterbitkan_oleh], ['Ditutup', d.ditutup_oleh]]),
       bar),
     card('Monitoring', table(['Waktu', 'Oleh', 'Aksi', 'Catatan'], d.log.map(l => [l.waktu.replace('T', ' '), l.oleh, l.aksi, l.catatan]))),
-    card(null, h('div', { className: 'row' }, btn('Kembali', () => go('ptw')), btn('Cetak', () => print()))));
+    card(null, ttdBlok('ptw', id), h('div', { className: 'row' }, btn('Kembali', () => go('ptw')), btn('Cetak', () => print()))));
 }
 
 /* ---------- Risk Register ---------- */
@@ -553,13 +1853,14 @@ async function pageRegister() {
   };
   const pick = (label, key) => field(label, f, key, { options: uniq(key), after: draw });
   draw();
-  show(card('Risk Register',
+  show(kartuDraft('register'), card('Risk Register',
     h('div', { className: 'grid' }, pick('Saring departemen', 'departemen'), pick('Saring R/O', 'jenis'), pick('Saring level', 'level'), pick('Saring status', 'status')),
     h('div', { className: 'row' }, can ? btn('+ Input manual', () => formRegister({ departemen: me.departemen, jenis: 'R', sumber: 'Inspeksi' }), 'p')
       : h('span', { className: 'muted' }, 'Input manual hanya untuk HSE, Supervisor, atau Admin.')),
     box));
 }
 function formRegister(r) {
+  r = cekDraft('register', r);
   show(card(r.id ? 'Ubah risiko' : 'Risiko baru', h('div', { className: 'grid' },
     !r.id && field('Sumber', r, 'sumber', { options: ['Inspeksi', 'Insiden', 'HRA', 'Lingkungan', 'Lainnya'] }),
     !r.id && field('No referensi sumber', r, 'sumber_id'),
@@ -570,20 +1871,22 @@ function formRegister(r) {
     field('PIC (nama)', r, 'pic', { options: [''].concat(semuaNama()) }), field('Tanggal review', r, 'tanggal_review', { type: 'date' }),
     r.id && field('Status', r, 'status', { options: ['Terbuka', 'Perlu Review', 'Ditutup'] })),
     r.sumber === 'IBPR' && h('p', { className: 'muted' }, 'Baris dari IBPR akan diperbarui lagi saat revisi IBPR disetujui.'),
-    h('div', { className: 'row' }, btn('Simpan', async () => { await api('register.save', r); toast('Tersimpan'); go('register'); }, 'p'), btn('Batal', () => go('register')))));
+    h('div', { className: 'row' }, btn('Simpan', async () => { await api('register.save', r); selesaiDraft(r); toast('Tersimpan'); go('register'); }, 'p'), btn('Batal', () => go('register')))));
+  pasangForm('register', r);
 }
 
 /* ---------- JSA ---------- */
 async function pageJsa() {
   const list = await api('jsa.list');
   if (tab !== 'jsa') return;
-  show(card('Job Safety Analysis',
+  show(kartuDraft('jsa'), card('Job Safety Analysis',
     h('div', { className: 'row' }, btn('+ JSA baru', () => formJsa({ departemen: me.departemen, tanggal: new Date().toLocaleDateString('sv'),
       apd: 'Helm, sepatu (wajib); kacamata, ear plug, masker debu, sarung tangan, rompi pantul (jika diperlukan)', langkah: [newStep()] }), 'p')),
     table(['No JSA', 'Pekerjaan', 'Departemen', 'Rev', 'Status', ''], list.reverse().map(d => [d.no_jsa, d.nama_pekerjaan, d.departemen, d.revisi, tag(d.status), btn('Buka', () => viewJsa(d.id))]))));
 }
 const newStep = () => ({ uraian: '', bahaya: [{ uraian: '', tindakan: [''] }] });
 function formJsa(doc) {
+  doc = cekDraft('jsa', doc);
   const box = h('div', {});
   const draw = () => box.replaceChildren(...doc.langkah.map((l, i) => card('Langkah ' + (i + 1),
     field('Urutan langkah kerja *', l, 'uraian'),
@@ -604,7 +1907,8 @@ function formJsa(doc) {
       F('Jabatan superior', 'jabatan_superior'), F('Lokasi kerja *', 'lokasi'), F('APD', 'apd', { area: true })), h('div', { id: 'pjb', className: 'grid' }, pejabat(doc))),
     box,
     card(null, h('div', { className: 'row' }, btn('+ Langkah', () => { doc.langkah.push(newStep()); draw(); }),
-      btn('Simpan draft', async () => { const s = await api('jsa.save', doc); toast('Tersimpan'); await viewJsa(s.id); }, 'p'), btn('Batal', () => go('jsa')))));
+      btn('Simpan draft', async () => { const s = await api('jsa.save', doc); selesaiDraft(doc); toast('Tersimpan'); await viewJsa(s.id); }, 'p'), btn('Batal', () => go('jsa')))));
+  pasangForm('jsa', doc);
 }
 async function viewJsa(id) {
   const d = await api('jsa.get', { id });
@@ -613,7 +1917,7 @@ async function viewJsa(id) {
       workflowBar('jsa', d, () => viewJsa(id), n => formJsa(n && n.id ? n : d))),
     card(null, table(['Langkah kerja', 'Bahaya', 'Tindakan pencegahan'], d.langkah.flatMap((l, i) =>
       (l.bahaya.length ? l.bahaya : [{ uraian: '-', tindakan: [] }]).map((b, j) => [j ? '' : (i + 1) + '. ' + l.uraian, b.uraian, h('pre', {}, b.tindakan.join('\n'))]))),
-      h('div', { className: 'row' }, btn('Kembali', () => go('jsa')), btn('Cetak', () => print()))));
+      ttdBlok('jsa', id), h('div', { className: 'row' }, btn('Kembali', () => go('jsa')), btn('Unduh Word', () => unduhJsa(d), 'p'), btn('Cetak', () => print()))));
 }
 
 /* ---------- Admin & versi ---------- */
@@ -686,6 +1990,177 @@ async function pageAbout() {
   if (tab !== 'about') return;
   show(card('Front end v' + FE_VERSION, table(['Versi', 'Tanggal', 'Perubahan'], FE_CHANGELOG)),
     card('Back end v' + v.versi, table(['Versi', 'Tanggal', 'Perubahan'], v.changelog.map(c => [c.versi, c.tanggal, c.isi]))));
+}
+
+/* ---------- simpan otomatis: isian disimpan di browser ini sampai berhasil disimpan ke server ---------- */
+let form = null; // form yang sedang terbuka: { doc, kind, awal }
+const PRE = 'rm_d_';
+function bacaDraft() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key.startsWith(PRE)) { try { out.push({ key, ...JSON.parse(localStorage.getItem(key)) }); } catch (e) {} }
+    }
+  } catch (e) {}
+  return out.sort((a, b) => b.waktu - a.waktu);
+}
+function buangDraft(key) { try { localStorage.removeItem(key); } catch (e) {} }
+function simpanDraft() {
+  if (!form) return;
+  const { doc, kind } = form, isi = JSON.stringify(doc);
+  if (isi === form.awal) return;
+  const info = $('autosave'), judul = doc.nama_pekerjaan || doc.uraian || doc.lokasi || (doc.items && doc.items[0] && doc.items[0].aktivitas) || '(belum ada judul)';
+  try {
+    localStorage.setItem(doc._draft, JSON.stringify({ kind, doc, judul, oleh: me.nama, waktu: Date.now() }));
+    form.awal = isi;
+    if (info) info.textContent = 'Tersimpan otomatis di perangkat ini pukul ' + new Date().toLocaleTimeString('id-ID') + '. Tekan Simpan agar masuk ke database.';
+  } catch (e) { if (info) info.textContent = 'Simpan otomatis gagal di browser ini. Segera tekan Simpan.'; }
+}
+/* Dipanggil sebelum form digambar: tawarkan isian lama untuk dokumen yang sama. */
+function cekDraft(kind, doc) {
+  if (doc._draft) return doc;
+  if (!doc.id) { doc._draft = PRE + kind + '_baru' + Date.now(); return doc; }
+  const key = PRE + kind + '_' + doc.id, lama = bacaDraft().find(d => d.key === key);
+  if (lama && confirm('Ada isian yang belum disimpan untuk data ini. Lanjutkan isian tersebut?')) {
+    if (lama.doc.updated_at !== doc.updated_at) { toast('Data sudah berubah sejak isian ini dibuat, periksa lagi', true); lama.doc.updated_at = doc.updated_at; }
+    return lama.doc;
+  }
+  doc._draft = key;
+  return doc;
+}
+function pasangForm(kind, doc) {
+  form = { kind, doc, awal: JSON.stringify(doc) };
+  $('main').prepend(h('div', { className: 'card bar-auto' }, h('span', { id: 'autosave', className: 'muted' }, 'Simpan otomatis aktif. Isian tidak hilang bila halaman tertutup.'),
+    btn('Buang isian ini', () => { if (!confirm('Buang isian yang belum disimpan?')) return; buangDraft(doc._draft); form = null; go(kind); }, 'd')));
+}
+function selesaiDraft(doc) { buangDraft(doc._draft); if (form && form.doc === doc) form = null; }
+async function lanjutkan(d) {
+  if (d.kind === 'ibpr') return formIbpr(d.doc);
+  if (d.kind === 'jsa') return formJsa(d.doc);
+  if (d.kind === 'register') return formRegister(d.doc);
+  const [jenis, jsa] = await Promise.all([api('ptw.jenis'), api('jsa.list', { status: 'Aktif' })]);
+  formPtw(d.doc, jenis, jsa);
+}
+function kartuDraft(kind) {
+  const list = bacaDraft().filter(d => !kind || d.kind === kind);
+  if (!list.length) return null;
+  const nama = { ibpr: 'IBPR', jsa: 'JSA', ptw: 'Izin Kerja', register: 'Risk Register' };
+  return card('Isian belum disimpan', table(['Jenis', 'Judul', 'Diisi oleh', 'Terakhir', ''], list.map(d => [nama[d.kind], d.judul, d.oleh, new Date(d.waktu).toLocaleString('id-ID'),
+    h('div', { className: 'row' }, btn('Lanjutkan', () => lanjutkan(d), 'p'), btn('Buang', () => { if (!confirm('Buang isian ini?')) return; buangDraft(d.key); go(tab); }, 'd'))])));
+}
+['input', 'change', 'click'].forEach(ev => $('main').addEventListener(ev, () => { if (ev === 'click') setTimeout(simpanDraft); else simpanDraft(); }));
+addEventListener('pagehide', simpanDraft);
+
+/* ---------- tanda tangan QR ---------- */
+const waktuLokal = w => w ? new Date(w).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function qrCanvas(text) {
+  const q = new QRCode(0, 0); // ukuran otomatis, koreksi kesalahan M
+  q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 6, c = document.createElement('canvas');
+  c.width = c.height = (n + 8) * m;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * m, (y + 4) * m, m, m);
+  return c;
+}
+const qrUrl = (jenis, id, x) => location.origin + location.pathname + '?ttd=' + [jenis, id, x.peran, x.kode].join('.');
+const b64Bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const qrPng = (jenis, id, x) => b64Bytes(qrCanvas(qrUrl(jenis, id, x)).toDataURL('image/png').split(',')[1]);
+function ttdBlok(jenis, id) {
+  const box = h('div', { className: 'ttd' }, h('span', { className: 'muted' }, 'Memuat tanda tangan...'));
+  api('ttd.get', { jenis, ids: [id] }).then(r => {
+    const t = r[id];
+    box.replaceChildren(...(t && t.tanda.length ? t.tanda.map(x => h('figure', {}, h('b', {}, x.label),
+      h('img', { src: qrCanvas(qrUrl(jenis, id, x)).toDataURL(), alt: 'QR tanda tangan ' + x.nama }), h('figcaption', {}, x.nama, h('br'), waktuLokal(x.waktu))))
+      : [h('span', { className: 'muted' }, 'Tanda tangan QR muncul setelah dokumen diajukan.')]));
+  }).catch(e => box.replaceChildren(h('span', { className: 'muted' }, 'Tanda tangan belum bisa dimuat: ' + e.message)));
+  return box;
+}
+async function halamanVerifikasi(q) {
+  const [jenis, id, peran, kodeTtd] = q.split('.');
+  const buka = h('div', { className: 'row' }, h('a', { href: location.pathname }, 'Buka aplikasi'));
+  $('me').hidden = true;
+  try {
+    const v = await api('ttd.verify', { jenis, id, peran, kode: kodeTtd });
+    show(card(v.sah ? '✅ Tanda tangan sah' : '❌ Tanda tangan tidak sah',
+      v.sah ? null : h('p', {}, v.alasan),
+      v.nomor ? table(['', ''], [['Dokumen', v.nomor], ['Judul', v.judul], ['Departemen', v.departemen], ['Revisi', v.revisi], ['Status sekarang', v.status === 'Diganti' ? 'Diganti (sudah ada revisi lebih baru)' : v.status]]
+        .concat(v.sah ? [['Ditandatangani sebagai', v.label], ['Nama', v.nama], ['Waktu', waktuLokal(v.waktu) || '-']] : [])) : null, buka));
+  } catch (e) { show(card('Verifikasi gagal', e.message, buka)); }
+}
+
+/* ---------- unduh JSA ke Word, mengikuti form F.01/PROS-SLS-IMS-HSE-05 ---------- */
+const LOGO_SLS = 'iVBORw0KGgoAAAANSUhEUgAAAPAAAAC0CAMAAACdQlHaAAACWFBMVEUAAAAAAADPISkFBwj///8FBwgFBwgFBwgAAAAFBwgFBwgAAAAFBwgFBwgFBwgFBwgFBwgFBwjPICgFBwgFBwgFBwgFBwgFBwgFBwgFBwgFBwgFBwgFBwgAAAAFBwgFBwgFBwgAAAAAAAAFBwgFBwgAAAAFBwgFBwgFBwgFBwgFBwgFBwgFBwgFBwgAAAAFBwgFBwgFBwgFBwgFBwgAAAAFBwgAAAAAAAAFBwgAAADPISkAAAAAAAAAAAAAAADPISkAAAAAAAAFBwgFBwgFBwgFBwgFBwgAAAAAAAAAAAAFBwgAAAAAAAAFBwgFBwgFBwgFBwgFBwgAAAAAAADQJSwAAAAAAAAAAAAAAAAAAADPISkFBwgAAAAAAAAAAAAFBwjRKjIAAADGICgAAAANCAkAAADPISkAAAAAAAAAAAAAAAD32doAAADPISnPISkAAAD88vIAAADzx8j55OT+/PzPISn77OzPISnjgIPTNTz9+Pj0zc4xDQ+9HyYIBwjXRErPISkVCgtpFRnPISnPISkfCwzPISnPISn10dLPISjPICjPISnPISndYGU7DxHNISnroaThdXrSMDfvs7XPISmAGBzPISnqnKBRERXPISnfbnLwuLqqHSTYS1HPISncW2DPISnVO0FZExbPISmxHiTPISmUGiDPISn///+aGyEoDA55FxvPISnaUljpl5rMISjmi4/PISlFEBPeaG3xv8GkHCPtq67PISncXmP54eH////qnJ5gExf87+/////VQESIGB7///8AAAAeCgz///////8ZCgsUCQpq6ME/AAAAyHRSTlMA//////l0/f32AQMHGtwEFvP/kgoeDmvX6HAuM/cTSYyt8VU5D+23Xyo+hr1ltkOjw8qYGVoGLHid+x+jEwoC4anPT7Am09FJxZ7KQ4Hw4ql8vnb/fk9a6yUIIoUykt//5//X/z0NjDhnYv9V5xdt/5j////v/7X//////////8n//zHA/6yA/85oII3//0//////SP/e///X/////3P/l///9v8n/zcM////Pv//ov9d//////93niWTuVLaYRX/+iLGx7DYp3lB0ysAABD1SURBVHic7VyHexNHFl/vslqrV0uWZEsC27Jly9iyXHED2Rbu3TQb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';
+async function unduhJsa(d) {
+  const t = (await api('ttd.get', { jenis: 'jsa', ids: [d.id] }))[d.id] || { tanda: [] };
+  const a = h('a', { href: URL.createObjectURL(buildJsaDocx(d, t.tanda)), download: 'JSA ' + String(d.no_jsa).replace(/[^A-Za-z0-9-]/g, ' ') + ' Rev ' + d.revisi + '.docx' });
+  document.body.append(a); a.click(); a.remove();
+}
+function buildJsaDocx(d, tanda) {
+  const X = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const run = (text, { b, i, sz = 20 } = {}) => String(text ?? '').split('\n').map((x, n) => `<w:r><w:rPr>${b ? '<w:b/>' : ''}${i ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>${n ? '<w:br/>' : ''}<w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('');
+  const par = (runs, jc) => `<w:p>${jc ? `<w:pPr><w:jc w:val="${jc}"/></w:pPr>` : ''}${runs}</w:p>`;
+  const sel = (w, isi, { span, merge, v } = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span ? `<w:gridSpan w:val="${span}"/>` : ''}${merge ? `<w:vMerge w:val="${merge}"/>` : ''}${v ? `<w:vAlign w:val="${v}"/>` : ''}</w:tcPr>${isi || '<w:p/>'}</w:tc>`;
+  const baris = (cells, pr = '') => `<w:tr><w:trPr><w:cantSplit/>${pr}</w:trPr>${cells}</w:tr>`;
+  const garis = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('');
+  const tabel = (grid, rows) => `<w:tbl><w:tblPr><w:tblW w:w="${grid.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblBorders>${garis}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+  let nomorGambar = 0;
+  const gambar = (rid, cx, cy) => { const n = ++nomorGambar; return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Gambar ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="Gambar ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`; };
+  const ttd = p => tanda.find(x => x.peran === p);
+  const qr = p => ttd(p) ? par(gambar('rIdQr' + p, 720000, 720000), 'center') : '';
+  const nama = (p, rencana) => ttd(p) ? ttd(p).nama : rencana || '';
+
+  // Kepala form: lebar kolom sama dengan template
+  const G = [2610, 1890, 1620, 1800, 921, 339, 1620, 1530, 1530, 1501];
+  const T = (s, o) => par(run(s, o));
+  const kepala = tabel(G,
+    baris(sel(2610, T('Nama Pekerjaan')) + sel(3510, T(d.nama_pekerjaan), { span: 2 }) + sel(1800, T('Tanggal')) + sel(2880, T(d.tanggal), { span: 3 }) + sel(4561, par(run('No JSA : ', { b: true }) + run(d.no_jsa)), { span: 3 })) +
+    baris(sel(2610, T('Nama Jabatan')) + sel(3510, T(d.nama_jabatan), { span: 2 }) + sel(1800, T('Disusun Oleh')) + sel(1260, T(d.dibuat_oleh), { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, qr('S')) + sel(1530, T('No Revisi')) + sel(1501, par(run(d.revisi), 'center'))) +
+    baris(sel(2610, T('Seksi/Departemen')) + sel(3510, T(d.departemen), { span: 2 }) + sel(1800, T('Diperiksa Oleh')) + sel(1260, '', { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, '') + sel(1530, T('Direview')) + sel(1501, par(run('HSE\n' + nama('R', d.reviewer)), 'center'))) +
+    baris(sel(2610, T('Jabatan Superior')) + sel(3510, T(d.jabatan_superior), { span: 2 }) + sel(1800, T('Disetujui Oleh')) + sel(1260, T(nama('A', d.approver)), { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, qr('A')) + sel(1530, T('Tanda tangan')) + sel(1501, qr('R'))) +
+    baris(sel(7920, par(run('Alat Pelindung Diri Yang Harus Dipakai : ', { b: true }) + run(d.apd)), { span: 4 }) + sel(7441, par(run('Lokasi Kerja : ', { b: true }) + run(d.lokasi)), { span: 6 })));
+
+  // Tabel langkah: nomor + isi untuk langkah, bahaya, dan tindakan
+  const W = [738, 3762, 738, 3582, 738, 5803];
+  const judul = ['Urutan Langkah Kerja', 'Bahaya yang terkait', 'Tindakan atau Prosedur Pencegahan yang direkomendasikan'];
+  const petunjuk = ['Uraikan pekerjaan tersebut menjadi beberapa langkah kerja dasar', 'Identifikasi bahaya yang berhubungan dengan tiap-tiap langkah kerja tersebut terhadap kemungkinan terjadinya kecelakaan', 'Gunakan kedua kolom tadi sebagai pembimbing, tentukan tindakan apa yang perlu diambil untuk menghilangkan atau memperkecil bahaya yang dapat menimbulkan kecelakaan, cidera atau penyakit akibat kerja'];
+  const dua = (arr, o) => arr.map((x, i) => sel(W[i * 2] + W[i * 2 + 1], par(run(x, o), 'center'), { span: 2, v: 'center' })).join('');
+  let rows = baris(dua(judul, { b: true, sz: 22 }), '<w:tblHeader/>') + baris(dua(petunjuk, { i: true }));
+  d.langkah.forEach((l, i) => {
+    const bahaya = l.bahaya.length ? l.bahaya : [{ uraian: '', tindakan: [] }];
+    bahaya.forEach((b, j) => {
+      const tindakan = b.tindakan.length ? b.tindakan : [''];
+      tindakan.forEach((x, k) => {
+        const s = !j && !k, bh = !k, no = `${i + 1}.${j + 1}`;
+        rows += baris(sel(W[0], s ? par(run(i + 1), 'center') : '', { merge: s ? 'restart' : 'continue' }) + sel(W[1], s ? T(l.uraian) : '', { merge: s ? 'restart' : 'continue' }) +
+          sel(W[2], bh && b.uraian ? par(run(no), 'center') : '', { merge: bh ? 'restart' : 'continue' }) + sel(W[3], bh ? T(b.uraian) : '', { merge: bh ? 'restart' : 'continue' }) +
+          sel(W[4], x ? par(run(`${no}.${k + 1}`), 'center') : '') + sel(W[5], T(x)));
+      });
+    });
+  });
+
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', P = 'http://schemas.openxmlformats.org/', CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  const kanan = isi => `<w:p><w:pPr><w:jc w:val="right"/></w:pPr>${isi}</w:p>`;
+  const fld = f => `<w:fldSimple w:instr=" ${f} "><w:r><w:t>1</w:t></w:r></w:fldSimple>`;
+  const document_ = `${XML}<w:document ${NS}><w:body>${par(gambar('rIdLogo', 1028700, 776605))}${par(run('ANALISIS KESELAMATAN KERJA (JOB SAFETY ANALYSIS)', { b: true, sz: 32 }), 'center')}${kepala}<w:p><w:pPr><w:spacing w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>${tabel(W, rows)}<w:p/><w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="776" w:right="459" w:bottom="562" w:left="720" w:header="300" w:footer="300" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const rel = (id, type, target) => `<Relationship Id="${id}" Type="${P}officeDocument/2006/relationships/${type}" Target="${target}"/>`;
+  const rels = list => `${XML}<Relationships xmlns="${P}package/2006/relationships">${list}</Relationships>`;
+  const adaQr = tanda.filter(x => ['S', 'R', 'A'].includes(x.peran));
+  return zip([
+    ['[Content_Types].xml', `${XML}<Types xmlns="${P}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>` +
+      [['document', 'document.main'], ['styles', 'styles'], ['header1', 'header'], ['footer1', 'footer']].map(([n, t]) => `<Override PartName="/word/${n}.xml" ContentType="${CT}${t}+xml"/>`).join('') + '</Types>'],
+    ['_rels/.rels', rels(rel('rId1', 'officeDocument', 'word/document.xml'))],
+    ['word/document.xml', document_],
+    ['word/_rels/document.xml.rels', rels(rel('rIdStyles', 'styles', 'styles.xml') + rel('rIdHeader', 'header', 'header1.xml') + rel('rIdFooter', 'footer', 'footer1.xml') + rel('rIdLogo', 'image', 'media/logo.png') +
+      adaQr.map(x => rel('rIdQr' + x.peran, 'image', `media/qr${x.peran}.png`)).join(''))],
+    ['word/styles.xml', `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Century Gothic" w:hAnsi="Century Gothic" w:cs="Century Gothic" w:eastAsia="Century Gothic"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`],
+    ['word/header1.xml', `${XML}<w:hdr ${NS}>${kanan(run('No. Form : F.01/PROS-SLS-IMS-HSE-05'))}${kanan(run('Halaman ') + fld('PAGE') + run('/') + fld('NUMPAGES'))}</w:hdr>`],
+    ['word/footer1.xml', `${XML}<w:ftr ${NS}>${kanan(run('Revisi : 0', { sz: 18 }))}</w:ftr>`],
+    ['word/media/logo.png', b64Bytes(LOGO_SLS)],
+    ...adaQr.map(x => [`word/media/qr${x.peran}.png`, qrPng('jsa', d.id, x)])
+  ], CT + 'document');
 }
 
 showVersion();

@@ -2,7 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14566b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Risk Management</title>
 <style>
 *{box-sizing:border-box}
@@ -37,6 +40,9 @@ th{font-size:12px;color:#546577}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92%;padding:10px 16px;border-radius:8px;color:#fff;background:#1c2733;z-index:9}
 #msg.err{background:#b3261e}
 .muted{color:#6b7c8d}
+.ingat{background:#ffd43b;border:3px solid #e8590c;border-radius:8px;color:#7a2200;font-weight:700;font-size:15px;padding:10px 14px;margin:6px 0 12px;width:100%}
+.tag.Pemeriksaan,.tag.Review,.tag.Approval{background:#e8590c;color:#fff}
+.ingat,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ttd{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}.ttd figure{margin:0;text-align:center}.ttd img{width:130px;display:block;margin:4px auto}
 .bar-auto{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 @media print{header,nav,button,#msg,.bar-auto{display:none!important}.ttd figure{break-inside:avoid}}
@@ -48,24 +54,86 @@ pre{white-space:pre-wrap;font:inherit;margin:0}
 .site{display:grid;grid-template-columns:minmax(90px,180px) 1fr;gap:10px;margin:8px 0;align-items:center}
 .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
 .stack,.donut,.bar,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* ---------- tampilan 0.9 ---------- */
+:root{--t1:#14566b;--t2:#1f7a8c;--bg:#eef6f8;--line:#dfebee;--side:272px}
+body{background:var(--bg);color:#1d3040}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#side{position:fixed;inset:0 auto 0 0;width:var(--side);background:linear-gradient(180deg,var(--t1),#175f74);color:#fff;display:flex;flex-direction:column;gap:14px;padding:18px 16px;overflow-y:auto;z-index:8}
+.brand{display:flex;gap:12px;align-items:center}.brand b{display:block;font-size:16px}.brand small{color:#bfe0e6}
+.logo{width:50px;height:50px;border-radius:16px;background:#fff;color:var(--t1);display:grid;place-items:center;font-weight:800;flex:none}
+#side #me{flex-direction:column;flex-wrap:nowrap;gap:8px}#side #me input,#side #me select{width:100%;max-width:none;border:0;border-radius:12px;padding:10px 12px;color:#1d3040}
+#side #me input:disabled{opacity:.75}
+#side nav{background:none;border:0;padding:0;display:flex;flex-direction:column;gap:4px;overflow:visible}
+#side nav button{display:flex;gap:12px;align-items:center;color:#e6f4f6;text-align:left;padding:11px 14px;border:0;border-radius:14px}
+#side nav button.on{background:linear-gradient(90deg,#2b8799,#247a8d);color:#fff;font-weight:700;box-shadow:0 6px 16px #0003}
+#side nav button:hover{background:#ffffff1f}
+#ver{margin-top:auto;color:#bfe0e6}
+#top{margin-left:var(--side);background:none;color:var(--t1);padding:16px 24px 0;display:flex;gap:12px;align-items:center}
+#judul{font-size:24px;font-weight:800;margin-right:auto}
+#menu{display:none;border:0;background:#fff;border-radius:12px;padding:8px;color:var(--t1)}
+#net{border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:#e3f3e6;color:#1d6b35}
+#net.off{background:#ffe3cc;color:#8a3b00}#net.antre{background:#ffd43b;color:#6b2c00}
+main{margin-left:var(--side);max-width:calc(1100px + 48px);padding:14px 24px 40px}
+.card{border-color:var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 18px #14566b0d}
+h2,h3{color:var(--t1)}
+input,select,textarea{border-radius:10px;padding:9px}
+button{border-radius:12px;padding:9px 14px}
+button.p{background:linear-gradient(135deg,var(--t1),var(--t2));border-color:var(--t2)}
+.sub{border-radius:14px}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;margin-bottom:14px;color:#fff;background:linear-gradient(120deg,var(--t1),#2b8799)}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#ffffff14;right:-50px;top:-80px}
+.hero .angka{font-size:52px;font-weight:800;line-height:1.1}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+.pil div{background:#ffffff1f;border-radius:16px;padding:8px;text-align:center;font-size:12px}.pil b{display:block;font-size:18px}
+.pil .top{background:#fff;color:var(--t1)}
+.menu-cepat{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-bottom:14px}
+.menu-cepat button{display:flex;flex-direction:column;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 6px;font-weight:600;box-shadow:0 4px 14px #14566b0d}
+.menu-cepat i{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:#dcf0f3;color:var(--t2)}
+.menu-cepat button:nth-child(3n+2) i{background:#e4ecfa;color:#2f5ea8}.menu-cepat button:nth-child(3n) i{background:#fbefd5;color:#a5761b}
+#bawah,#tirai{display:none}
+@media (max-width:860px){
+  #side{transform:translateX(-105%);transition:transform .22s;width:min(300px,86vw)}
+  body.buka #side{transform:none}body.buka #tirai{display:block;position:fixed;inset:0;background:#0007;z-index:7}
+  #menu{display:block}#top{margin:0;padding:10px 12px;position:sticky;top:0;background:#eef6f8f2;z-index:5}#judul{font-size:19px}
+  main{margin:0;padding:6px 12px 110px}
+  #bawah:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#fffffff5;border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 10px 30px #14566b33;z-index:6}
+  #bawah button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0;font-size:11px;color:#5b7280}
+  #bawah button.on{color:var(--t1);font-weight:700}#bawah button.on svg{background:#dcf0f3;border-radius:999px;width:52px;height:28px;padding:3px 0}
+  #msg{bottom:96px}
+  input,select,textarea{font-size:16px}
+  .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}.tw tr.kepala{display:none}
+  .tw tr{border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:10px;background:#fff}
+  .tw td{border:0;padding:4px 0}.tw td[data-label]:not([data-label=""])::before{content:attr(data-label);display:block;font-size:11px;color:#6b7c8d}
+  .tw td:empty{display:none}.tw td .row{margin-top:4px}
+  .site{grid-template-columns:1fr}.hero .angka{font-size:42px}
+}
+@media print{#side,#top,#bawah,#tirai,.menu-cepat{display:none!important}main{margin:0;max-width:none;padding:0}}
 </style>
 </head>
 <body>
-<header>
-  <b>Risk Management</b>
+<aside id="side">
+  <div class="brand"><span class="logo">RM</span><div><b>Risk Management</b><small>Modul 4 · HSE</small></div></div>
   <div id="me"></div>
+  <nav id="nav" hidden></nav>
   <small id="ver"></small>
+</aside>
+<div id="tirai"></div>
+<header id="top">
+  <button type="button" id="menu" aria-label="Buka menu"></button>
+  <b id="judul">Dashboard</b>
+  <button type="button" id="net">Online</button>
 </header>
-<nav id="nav" hidden></nav>
 <main id="main"><div class="card">Memuat...</div></main>
+<nav id="bawah" hidden></nav>
 <div id="msg" hidden></div>
 <script>
 // ====== ALAMAT BACK END ======
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEbNVU9ljGSRLxSL6bROT1zKmcWsFiXz6YGL-KFDhD6Py4UZ4H1P-bWW_VBGucDMo/exec';
 // ===============================
 
-const FE_VERSION = '0.7.0';
-const FE_CHANGELOG = [['0.7.0', '2026-12-23', 'Unduh JSA ke Word sesuai form, tanda tangan QR, simpan otomatis isian di perangkat.'], ['0.6.0', '2026-12-23', 'Dropdown nama, grafik dashboard per site, ubah dan hapus data, daftar Penyusun dan Site.'], ['0.5.0', '2026-12-23', 'Peran mengikuti nama terdaftar, PIN, Risk Register dengan filter dan semua level.'], ['0.4.0', '2026-12-23', 'Unduh Form IBPR (Excel) dengan filter (termasuk lokasi), Permit to Work, nomor JSA otomatis, daftar Supervisor & HSE, dashboard Persetujuan.'], ['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
+const FE_VERSION = '0.9.0';
+const FE_CHANGELOG = [['0.9.0', '2026-12-25', 'Tampilan baru ramah HP, bisa dipasang dan dipakai offline dengan sinkron otomatis, tombol Hapus di daftar.'], ['0.8.0', '2026-12-24', 'Pengingat berwarna mencolok, unduh Izin Kerja ke Word, pemeriksa JSA (Foreman/Supervisor).'], ['0.7.0', '2026-12-23', 'Unduh JSA ke Word sesuai form, tanda tangan QR, simpan otomatis isian di perangkat.'], ['0.6.0', '2026-12-23', 'Dropdown nama, grafik dashboard per site, ubah dan hapus data, daftar Penyusun dan Site.'], ['0.5.0', '2026-12-23', 'Peran mengikuti nama terdaftar, PIN, Risk Register dengan filter dan semua level.'], ['0.4.0', '2026-12-23', 'Unduh Form IBPR (Excel) dengan filter (termasuk lokasi), Permit to Work, nomor JSA otomatis, daftar Supervisor & HSE, dashboard Persetujuan.'], ['0.3.0', '2026-12-23', 'Tanpa login, URL back end sudah terpasang, warna Teal Laut.'], ['0.2.0', '2026-12-23', 'Front end pertama: dashboard, IBPR & Peluang, approval, Risk Register, JSA, pengguna, master data.']];
 const HIERARKI = ['Eliminasi', 'Substitusi', 'Rekayasa', 'Administratif', 'APD'];
 const KONDISI = ['Rutin', 'Non-Rutin', 'Normal', 'Abnormal', 'Darurat'];
 const S1 = ['', '1', '2', '3', '4', '5'];
@@ -76,7 +144,7 @@ let saved = {};
 try { saved = JSON.parse(store('rm_user')) || {}; } catch (e) {}
 let me = { nama: saved.nama || '', peran: saved.peran || 'PENYUSUN', departemen: saved.departemen || '', pin: '' };
 try { me.pin = sessionStorage.getItem('rm_pin') || ''; } catch (e) {}
-let kode = store('rm_kode') || '', masters = [], beVersion = '-', tab = 'dashboard';
+let kode = store('rm_kode') || '', masters = [], beVersion = store('rm_be') || '-', tab = 'dashboard';
 
 /* ---------- alat bantu (semua teks lewat textContent, aman dari XSS) ---------- */
 /* QR:BEGIN - QRCode for JavaScript, (c) 2009 Kazuhiko Arase, lisensi MIT. The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
@@ -1357,7 +1425,7 @@ const btn = (text, onclick, cls) => h('button', { type: 'button', className: cls
 } }, text);
 function table(head, rows) {
   if (!rows.length) return h('p', { className: 'muted' }, 'Belum ada data.');
-  return h('div', { className: 'tw' }, h('table', {}, h('tr', {}, head.map(x => h('th', {}, x))), rows.map(r => h('tr', {}, r.map(x => h('td', {}, x))))));
+  return h('div', { className: 'tw' }, h('table', {}, h('tr', { className: 'kepala' }, head.map(x => h('th', {}, x))), rows.map(r => h('tr', {}, r.map((x, i) => h('td', { 'data-label': head[i] }, x))))));
 }
 /* input yang langsung menulis ke objek */
 function field(label, obj, key, opts = {}) {
@@ -1377,24 +1445,149 @@ function toast(text, err) {
   clearTimeout(timer); timer = setTimeout(() => m.hidden = true, err ? 7000 : 2500);
 }
 
+/* ---------- jaringan: cache untuk baca, antrean untuk simpan saat offline ---------- */
+const BACA = ['version', 'master.list', 'pending.list', 'ibpr.list', 'ibpr.get', 'ibpr.export', 'jsa.list', 'jsa.get', 'ptw.list', 'ptw.get', 'ptw.jenis', 'register.list', 'dashboard', 'ttd.get'];
+const BISA_ANTRE = ['ibpr.save', 'jsa.save', 'ptw.save', 'register.save'];
+let online = navigator.onLine;
+const kunci = (action, data) => action + JSON.stringify(data);
+let dbCache;
+function idb() {
+  return dbCache || (dbCache = new Promise((ok, no) => {
+    const r = indexedDB.open('rm-cache', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('c');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }));
+}
+async function cacheTulis(entri) {
+  try { const t = (await idb()).transaction('c', 'readwrite'); for (const [k, v] of entri) t.objectStore('c').put(v, k); } catch (e) {}
+}
+async function cacheBaca(k) {
+  try {
+    const d = await idb();
+    return await new Promise((ok, no) => { const r = d.transaction('c').objectStore('c').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  } catch (e) { return undefined; }
+}
+const putus = () => Object.assign(new Error('Tidak ada koneksi internet. Bagian ini butuh internet.'), { putus: true });
+async function kirim(badan) {
+  if (!navigator.onLine) { setOnline(false); throw putus(); }
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(badan), signal: ctl.signal });
+    const out = await res.json();
+    setOnline(true);
+    beVersion = out.versi || beVersion; store('rm_be', beVersion); showVersion();
+    return out;
+  } catch (e) { setOnline(false); throw putus(); } finally { clearTimeout(t); }
+}
 async function api(action, data = {}) {
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, user: me, kode, data }) });
-  const out = await res.json();
-  beVersion = out.versi || beVersion; showVersion();
+  const bersih = JSON.parse(JSON.stringify(data, (k, v) => k === '_draft' ? undefined : v));
+  const rid = BISA_ANTRE.includes(action) ? Date.now().toString(36) + Math.random().toString(36).slice(2, 10) : '';
+  let out;
+  try { out = await kirim({ action, user: me, kode, data: bersih, rid }); }
+  catch (e) {
+    if (BACA.includes(action)) { const c = await cacheBaca(kunci(action, bersih)); if (c !== undefined) return c; throw new Error('Data ini belum tersimpan di perangkat. Buka sekali saat online.'); }
+    if (BISA_ANTRE.includes(action)) { masukAntrean(action, bersih, rid); return { antre: true }; }
+    throw e;
+  }
   if (!out.ok) {
     // Hanya muncul bila KODE_AKSES diisi di back end.
     if (/kode akses/i.test(out.error)) {
       const k = prompt('Masukkan kode akses');
       if (k) { kode = k; store('rm_kode', k); return api(action, data); }
     }
+    if (/action tidak dikenal/i.test(out.error)) throw new Error('Back end masih versi lama. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.');
     throw new Error(out.error);
   }
+  if (BACA.includes(action)) cacheTulis([[kunci(action, bersih), out.data]]);
   return out.data;
 }
+
+const ambilAntrean = () => { try { return JSON.parse(store('rm_antre')) || []; } catch (e) { return []; } };
+function simpanAntrean(list) {
+  try { localStorage.setItem('rm_antre', JSON.stringify(list)); }
+  catch (e) { throw new Error('Penyimpanan perangkat penuh atau diblokir. Data belum tersimpan.'); }
+  tandaJaringan();
+}
+function judulData(d) { return d.nama_pekerjaan || d.uraian || d.lokasi || '(tanpa judul)'; }
+function masukAntrean(action, data, rid) {
+  // Simpanan ulang untuk dokumen yang sama menggantikan antrean lama.
+  const list = ambilAntrean().filter(x => !(data.id && x.action === action && x.data.id === data.id));
+  list.push({ rid, action, data, user: { nama: me.nama, peran: me.peran, departemen: me.departemen }, waktu: Date.now(), galat: '' });
+  simpanAntrean(list);
+  toast('Tersimpan di perangkat. Dikirim otomatis saat ada internet.');
+}
+let sedangSinkron = false;
+async function sinkron() {
+  if (sedangSinkron || !navigator.onLine) return;
+  sedangSinkron = true;
+  let terkirim = 0;
+  try {
+    for (const x of ambilAntrean()) {
+      if (x.galat) continue;
+      const user = { ...x.user, pin: sama(x.user.nama, me.nama) ? me.pin : '' };
+      let out;
+      try { out = await kirim({ action: x.action, user, kode, data: x.data, rid: x.rid }); } catch (e) { break; }
+      // Soal PIN: tunggu pemiliknya mengisi PIN, jangan dianggap gagal.
+      if (!out.ok && /PIN/.test(out.error)) continue;
+      const list = ambilAntrean(), i = list.findIndex(y => y.rid === x.rid);
+      if (i < 0) continue;
+      if (out.ok) { list.splice(i, 1); terkirim++; } else list[i].galat = out.error;
+      simpanAntrean(list);
+    }
+  } finally { sedangSinkron = false; }
+  if (terkirim) { toast(terkirim + ' data berhasil disinkronkan'); await unduhPaket(); if (!form && tab) go(tab); }
+}
+/* Ambil data untuk dipakai offline. Dipanggil di latar belakang. */
+let paketTerakhir = 0;
+async function unduhPaket() {
+  try {
+    const out = await kirim({ action: 'offline.paket', user: me, kode, data: {} });
+    if (out.ok) { await cacheTulis(out.data.map(([a, d, v]) => [kunci(a, d), v])); paketTerakhir = Date.now(); tandaJaringan(); }
+  } catch (e) {}
+}
+function tandaJaringan() {
+  const n = ambilAntrean().length, el = $('net');
+  el.textContent = (online ? 'Online' : 'Offline') + (n ? ' · ' + n + ' belum terkirim' : '');
+  el.className = !online ? 'off' : n ? 'antre' : '';
+}
+function setOnline(v) { online = v; tandaJaringan(); }
+function kartuAntrean(kind) {
+  const list = ambilAntrean().filter(x => !kind || x.action === kind + '.save');
+  if (!list.length) return null;
+  const nama = { 'ibpr.save': 'IBPR', 'jsa.save': 'JSA', 'ptw.save': 'Izin Kerja', 'register.save': 'Risk Register' };
+  return h('div', { className: 'card' }, h('h2', {}, 'Menunggu sinkron'), table(['Jenis', 'Judul', 'Diisi oleh', 'Keterangan', ''], list.map(x => [nama[x.action], judulData(x.data), x.user.nama,
+    x.galat ? h('span', { className: 'tag Extreme' }, 'Gagal: ' + x.galat) : 'Menunggu internet' + (berperan(x.user.nama).some(m => m.berpin) ? ' (pilih nama ini dan isi PIN)' : ''),
+    h('div', { className: 'row' }, btn('Ubah', async () => {
+      simpanAntrean(ambilAntrean().filter(y => y.rid !== x.rid));
+      const kind = x.action.split('.')[0], doc = { ...x.data, _draft: PRE + kind + '_baru' + Date.now() };
+      if (doc.id) { try { doc.updated_at = (await api(kind === 'register' ? 'register.list' : kind + '.get', kind === 'register' ? {} : { id: doc.id }).then(r => kind === 'register' ? r.find(y => y.id === doc.id) : r)).updated_at; } catch (e) {} }
+      await lanjutkan({ kind, doc });
+      if (form) { form.awal = ''; simpanDraft(); }
+    }), btn('Buang', () => { if (!confirm('Buang data yang belum terkirim ini?')) return; simpanAntrean(ambilAntrean().filter(y => y.rid !== x.rid)); go(tab); }, 'd'))])),
+    h('div', { className: 'row' }, btn('Sinkronkan sekarang', async () => { simpanAntrean(ambilAntrean().map(x => ({ ...x, galat: '' }))); if (!navigator.onLine) throw putus(); await sinkron(); go(tab); }, 'p')));
+}
+addEventListener('online', () => { setOnline(true); sinkron().then(unduhPaket); });
+addEventListener('offline', () => setOnline(false));
+setInterval(() => { if (ambilAntrean().length) sinkron(); }, 30000);
+
+/* ---------- ikon & menu ---------- */
+const IKON = {
+  dashboard: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', pending: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5v4l3 2',
+  ibpr: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 14l2 2 4-4', register: 'M4 20V10m6 10V4m6 16v-7m4 7H2', jsa: 'M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6zM9 12l2 2 4-4',
+  ptw: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h5', admin: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6', about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-9v.010',
+  menu: 'M4 6h16M4 12h16M4 18h16'
+};
+function ikon(id) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[id]); svg.append(p);
+  return svg;
+}
+const tutupMenu = () => document.body.classList.remove('buka');
+
 function showVersion() { $('ver').textContent = 'FE v' + FE_VERSION + ' · BE v' + beVersion; }
 
 /* ---------- identitas (tanpa login) & navigasi ---------- */
-const berperan = nama => masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR'].includes(m.jenis) && sama(m.nama, nama));
+const berperan = nama => masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR', 'FOREMAN'].includes(m.jenis) && sama(m.nama, nama));
 /* Peran yang boleh dipilih mengikuti daftar nama di menu Admin. Server memeriksa ulang. */
 function peranUntuk(nama) {
   const list = ['PENYUSUN', ...new Set(berperan(nama).map(m => m.jenis))];
@@ -1410,18 +1603,21 @@ function renderMe() {
   if (!roles.includes(me.peran)) me.peran = roles[0];
   const spv = berperan(me.nama).find(m => m.jenis === 'SUPERVISOR');
   if (me.peran === 'SUPERVISOR' && spv) me.departemen = spv.induk;
+  const frm = berperan(me.nama).find(m => m.jenis === 'FOREMAN');
+  if (me.peran === 'FOREMAN' && frm) me.departemen = frm.induk;
   const names = semuaNama();
   if (me.nama && !names.some(n => sama(n, me.nama))) names.push(me.nama);
   const nama = h('select', { 'aria-label': 'Nama Anda' }, h('option', { value: '' }, '- pilih nama -'), names.map(n => h('option', { value: n }, n)), h('option', { value: '__lain' }, 'Nama lain...'));
   nama.value = names.find(n => sama(n, me.nama)) || '';
   const peran = h('select', { 'aria-label': 'Peran' }, roles.map(r => h('option', { value: r }, r)));
   peran.value = me.peran;
-  const dept = h('input', { placeholder: 'Departemen', 'aria-label': 'Departemen saya', value: me.departemen, list: 'mydepts', disabled: me.peran === 'SUPERVISOR' });
+  const dept = h('input', { placeholder: 'Departemen', 'aria-label': 'Departemen saya', value: me.departemen, list: 'mydepts', disabled: me.peran === 'SUPERVISOR' || me.peran === 'FOREMAN' });
   const pin = berperan(me.nama).some(m => m.berpin) ? h('input', { type: 'password', inputMode: 'numeric', placeholder: 'PIN', 'aria-label': 'PIN', value: me.pin }) : null;
   const apply = async () => {
     renderMe(); simpanMe();
     // Cek PIN dan peran ke server.
-    if (me.nama) { try { const u = await api('me'); me.peran = u.peran; me.departemen = u.departemen; simpanMe(); renderMe(); } catch (e) { toast(e.message, true); } }
+    if (me.nama) { try { const u = await api('me'); me.peran = u.peran; me.departemen = u.departemen; simpanMe(); renderMe(); } catch (e) { if (!e.putus) toast(e.message, true); } }
+    if (me.nama) sinkron();
     if (!form) go(tab);
   };
   nama.onchange = () => {
@@ -1429,7 +1625,7 @@ function renderMe() {
     if (v === '__lain') v = prompt('Ketik nama Anda') || '';
     me.nama = v.trim(); me.pin = '';
     const r = peranUntuk(me.nama);
-    me.peran = r.find(x => x === 'SUPERVISOR' || x === 'HSE') || (r.includes('ADMIN') && berperan(me.nama).length ? 'ADMIN' : 'PENYUSUN');
+    me.peran = r.find(x => x === 'SUPERVISOR' || x === 'HSE' || x === 'FOREMAN') || (r.includes('ADMIN') && berperan(me.nama).length ? 'ADMIN' : 'PENYUSUN');
     apply();
   };
   peran.onchange = () => { me.peran = peran.value; apply(); };
@@ -1439,11 +1635,19 @@ function renderMe() {
     h('datalist', { id: 'mydepts' }, depts().map(d => h('option', { value: d }))));
 }
 async function start() {
+  $('menu').replaceChildren(ikon('menu'));
+  $('menu').onclick = () => document.body.classList.add('buka');
+  $('tirai').onclick = tutupMenu;
+  $('net').onclick = () => { if (!ambilAntrean().length) return toast(online ? 'Semua data sudah tersinkron' : 'Offline. Isian disimpan di perangkat.'); go('dashboard'); };
+  tandaJaringan();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const q = new URLSearchParams(location.search).get('ttd');
   if (q) return halamanVerifikasi(q);
   try {
     masters = await api('master.list');
+    try { me.pin = sessionStorage.getItem('rm_pin') || me.pin; } catch (e) {}
     renderMe(); go('dashboard');
+    sinkron().then(unduhPaket);
   } catch (e) { show(card('Gagal terhubung ke back end', e.message, h('div', { className: 'row' }, btn('Coba lagi', start)))); }
 }
 function go(name) {
@@ -1452,25 +1656,34 @@ function go(name) {
   const tabs = [['dashboard', 'Dashboard'], ['pending', 'Persetujuan'], ['ibpr', 'IBPR / Peluang'], ['register', 'Risk Register'], ['jsa', 'JSA'], ['ptw', 'Permit to Work']];
   if (me.peran === 'ADMIN') tabs.push(['admin', 'Admin']);
   tabs.push(['about', 'Versi']);
+  const judul = Object.fromEntries(tabs);
+  $('judul').textContent = judul[name];
   $('nav').hidden = false;
-  $('nav').replaceChildren(...tabs.map(([id, t]) => h('button', { className: id === name ? 'on' : '', onclick: () => go(id) }, t)));
+  $('nav').replaceChildren(...tabs.map(([id, t]) => h('button', { className: id === name ? 'on' : '', onclick: () => { tutupMenu(); go(id); } }, ikon(id), t)));
+  $('bawah').hidden = false;
+  $('bawah').replaceChildren(...[['dashboard', 'Beranda'], ['ibpr', 'IBPR'], ['jsa', 'JSA'], ['ptw', 'Izin']].map(([id, t]) => h('button', { className: id === name ? 'on' : '', 'aria-label': 'Buka ' + t, onclick: () => go(id) }, ikon(id), t)),
+    h('button', { 'aria-label': 'Menu lainnya', onclick: () => document.body.classList.add('buka') }, ikon('menu'), 'Menu'));
   show(card(null, 'Memuat...'));
   ({ dashboard: pageDashboard, pending: pagePending, ibpr: pageIbpr, register: pageRegister, jsa: pageJsa, ptw: pagePtw, admin: pageAdmin, about: pageAbout })[name]().catch(e => show(card('Gagal memuat', e.message)));
 }
 function show(...nodes) { simpanDraft(); form = null; $('main').replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
 const depts = () => [...new Set(masters.filter(m => m.jenis === 'DEPARTEMEN').map(m => m.nama).concat(me.departemen).filter(Boolean))];
-const semuaNama = () => [...new Set(masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR', 'PENYUSUN'].includes(m.jenis)).map(m => m.nama))].sort();
+const semuaNama = () => [...new Set(masters.filter(m => ['ADMIN', 'HSE', 'SUPERVISOR', 'FOREMAN', 'PENYUSUN'].includes(m.jenis)).map(m => m.nama))].sort();
 const orang = peran => masters.filter(m => m.jenis === peran);
 const sama = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
 /* dropdown pemeriksa & penyetuju */
-function pejabat(doc) {
+function pejabat(doc, adaPemeriksa) {
+  const periksa = [...new Set(masters.filter(m => (m.jenis === 'FOREMAN' || m.jenis === 'SUPERVISOR') && m.induk === doc.departemen).map(m => m.nama))];
   const hse = orang('HSE').map(m => m.nama), spv = orang('SUPERVISOR').filter(m => m.induk === doc.departemen).map(m => m.nama);
-  return [field('Personil HSE (reviewer) *', doc, 'reviewer', { options: [''].concat(hse) }),
-    field('Supervisor / Pengawas (approver) *', doc, 'approver', { options: [''].concat(spv) })];
+  return [adaPemeriksa && field('Pemeriksa (Foreman / Supervisor) *', doc, 'pemeriksa', { options: [''].concat(periksa) }),
+    field('Personil HSE (reviewer) *', doc, 'reviewer', { options: [''].concat(hse) }),
+    field('Supervisor / Pengawas (approver) *', doc, 'approver', { options: [''].concat(spv) })].filter(Boolean);
 }
+const pengingat = teks => h('div', { className: 'ingat' }, '⏰ ' + teks);
 const bolehReview = d => d.status === 'Review HSE' && me.peran === 'HSE' && (!d.reviewer || sama(d.reviewer, me.nama));
 const bolehSetuju = d => d.status === 'Approval' && me.peran === 'SUPERVISOR' && (d.approver ? sama(d.approver, me.nama) : me.departemen === d.departemen);
-const menunggu = d => d.status === 'Review HSE' ? 'Menunggu review: ' + (d.reviewer || 'HSE') : d.status === 'Approval' ? 'Menunggu persetujuan: ' + (d.approver || 'Supervisor') : '';
+const bolehPeriksa = d => d.status === 'Pemeriksaan' && ['FOREMAN', 'SUPERVISOR'].includes(me.peran) && sama(d.pemeriksa, me.nama);
+const menunggu = d => d.status === 'Pemeriksaan' ? 'Menunggu pemeriksaan: ' + d.pemeriksa : d.status === 'Review HSE' ? 'Menunggu review: ' + (d.reviewer || 'HSE') : d.status === 'Approval' ? 'Menunggu persetujuan: ' + (d.approver || 'Supervisor') : '';
 const lintas = () => ['HSE', 'ADMIN'].includes(me.peran);
 
 /* ---------- dashboard ---------- */
@@ -1509,7 +1722,13 @@ async function pageDashboard() {
   if (tab !== 'dashboard') return;
   const sites = perSite(items), totals = sites.map(s => aktivitasUnik(s.items)), total = totals.reduce((a, b) => a + b, 0), max = Math.max(total, 0);
   const kosong = h('p', { className: 'muted' }, 'Belum ada IBPR Aktif.');
+  const lv = hitungLevel(items), puncak = lv.reduce((a, b) => b.n > a.n ? b : a, lv[0]);
+  const menu = [['ibpr', 'IBPR'], ['jsa', 'JSA'], ['ptw', 'Izin Kerja'], ['register', 'Register'], ['pending', 'Persetujuan'], ['about', 'Versi']];
   show(
+    h('div', { className: 'hero' }, h('div', {}, 'Total aktivitas (IBPR Aktif)'), h('div', { className: 'angka' }, String(total)), h('div', {}, sites.length + ' site · ' + items.length + ' risiko'),
+      h('div', { className: 'pil' }, lv.map(x => h('div', { className: x.n && x.l === puncak.l ? 'top' : '' }, h('b', {}, persen(x.n, items.length) + '%'), x.l)))),
+    h('div', { className: 'menu-cepat' }, menu.map(([id, t]) => h('button', { type: 'button', 'aria-label': 'Menu ' + t, onclick: () => go(id) }, h('i', {}, ikon(id)), t))),
+    kartuAntrean(),
     kartuDraft(),
     card('Persentase risiko per level: semua site', items.length ? donut(items) : kosong),
     card('Persentase risiko per level: per site', sites.length ? sites.map(s => barLevel(s.nama, s.items)) : kosong.cloneNode(true)),
@@ -1523,11 +1742,17 @@ async function pageDashboard() {
 
 function tombolHapusTarik(kind, doc, reload) {
   const milik = sama(doc.dibuat_oleh, me.nama) && me.nama, out = [];
-  if (['Review HSE', 'Approval', 'Disetujui'].includes(doc.status) && (milik || me.peran === 'ADMIN'))
+  if (['Pemeriksaan', 'Review HSE', 'Approval', 'Disetujui'].includes(doc.status) && (milik || me.peran === 'ADMIN'))
     out.push(btn('Tarik ke Draft (revisi)', async () => { await api(kind + '.withdraw', { id: doc.id }); toast('Kembali ke Draft'); await reload(); }));
   if (me.peran === 'ADMIN' || (doc.status === 'Draft' && milik))
     out.push(btn('Hapus', async () => { if (!confirm('Hapus data ini?')) return; await api(kind + '.delete', { id: doc.id }); toast('Dihapus'); go(kind); }, 'd'));
   return out;
+}
+
+function aksiBaris(kind, d, buka) {
+  const boleh = me.peran === 'ADMIN' || (d.status === 'Draft' && me.nama && sama(d.dibuat_oleh, me.nama));
+  return h('div', { className: 'row', style: 'margin:0;flex-wrap:nowrap' }, btn('Buka', buka),
+    boleh ? btn('Hapus', async () => { if (!confirm('Hapus data ini?')) return; await api(kind + '.delete', { id: d.id }); toast('Dihapus'); go(kind); }, 'd') : null);
 }
 
 /* ---------- aksi approval (dipakai IBPR & JSA) ---------- */
@@ -1535,13 +1760,14 @@ function workflowBar(kind, doc, reload, edit) {
   const bar = h('div', { className: 'row' }), note = { catatan: '' };
   const mine = doc.dibuat_oleh === me.nama || me.peran === 'ADMIN';
   const run = async (action, extra, msg) => { await api(kind + '.' + action, { id: doc.id, updated_at: doc.updated_at, ...extra }); toast(msg); await reload(); };
-  if (doc.status === 'Draft' && mine) bar.append(btn('Ubah', edit), btn('Ajukan review', () => run('submit', {}, 'Diajukan ke HSE'), 'p'));
-  const review = bolehReview(doc), approve = bolehSetuju(doc);
-  if (!review && !approve && menunggu(doc)) bar.append(h('span', { className: 'muted' }, menunggu(doc) + ' (pilih nama tersebut di bagian atas untuk memproses)'));
-  if (review || approve) {
-    const action = review ? 'review' : 'approve';
+  if (doc.status === 'Draft' && mine) bar.append(btn('Ubah', edit), btn(kind === 'jsa' ? 'Ajukan pemeriksaan' : 'Ajukan review', () => run('submit', {}, kind === 'jsa' ? 'Diajukan ke pemeriksa' : 'Diajukan ke HSE'), 'p'));
+  const check = bolehPeriksa(doc), review = bolehReview(doc), approve = bolehSetuju(doc);
+  if (!check && !review && !approve && menunggu(doc)) bar.append(pengingat(menunggu(doc) + ' (pilih nama tersebut di bagian atas untuk memproses)'));
+  if (check || review || approve) {
+    const action = check ? 'check' : review ? 'review' : 'approve';
+    bar.append(pengingat('Giliran Anda: ' + (check ? 'periksa' : review ? 'review' : 'setujui') + ' dokumen ini'));
     bar.append(field('Catatan (wajib bila dikembalikan)', note, 'catatan'),
-      btn(review ? 'Lolos review' : 'Setujui', () => run(action, { keputusan: 'setuju', ...note }, 'Tersimpan'), 'p'),
+      btn(check ? 'Sudah diperiksa' : review ? 'Lolos review' : 'Setujui', () => run(action, { keputusan: 'setuju', ...note }, 'Tersimpan'), 'p'),
       btn('Kembalikan', () => run(action, { keputusan: 'kembalikan', ...note }, 'Dikembalikan'), 'd'));
   }
   if (doc.status === 'Aktif' && (lintas() || me.departemen === doc.departemen))
@@ -1557,9 +1783,9 @@ const info = doc => h('p', {}, tag(doc.status), ' Rev ' + doc.revisi + ' · dibu
 async function pageIbpr() {
   const list = await api('ibpr.list');
   if (tab !== 'ibpr') return;
-  show(kartuDraft('ibpr'), downloadCard(list), card('IBPR / Peluang',
+  show(kartuAntrean('ibpr'), kartuDraft('ibpr'), downloadCard(list), card('IBPR / Peluang',
     h('div', { className: 'row' }, btn('+ IBPR baru', () => formIbpr({ departemen: me.departemen, lokasi: '', items: [newItem()] }), 'p')),
-    table(['Departemen', 'Lokasi', 'Rev', 'Status', ''], list.reverse().map(d => [d.departemen, d.lokasi, d.revisi, tag(d.status), btn('Buka', () => viewIbpr(d.id))]))));
+    table(['Departemen', 'Lokasi', 'Rev', 'Status', ''], list.reverse().map(d => [d.departemen, d.lokasi, d.revisi, tag(d.status), aksiBaris('ibpr', d, () => viewIbpr(d.id))]))));
 }
 const newItem = () => ({ jenis: 'R', kategori: 'OHS', kondisi: 'Rutin', controls: [] });
 const level = (jenis, s, p) => {
@@ -1612,7 +1838,7 @@ function formIbpr(doc) {
     box,
     card(null, h('div', { className: 'row' },
       btn('+ Baris', () => { doc.items.push(newItem()); draw(); }),
-      btn('Simpan draft', async () => { const s = await api('ibpr.save', doc); selesaiDraft(doc); toast('Tersimpan'); await viewIbpr(s.id); }, 'p'),
+      btn('Simpan draft', async () => { const s = await api('ibpr.save', doc); selesaiDraft(doc); if (s.antre) return go('ibpr'); toast('Tersimpan'); await viewIbpr(s.id); }, 'p'),
       btn('Batal', () => go('ibpr')))));
   pasangForm('ibpr', doc);
 }
@@ -1768,10 +1994,10 @@ function buildIbprXlsx(items, f, ttd = {}) {
 async function pagePtw() {
   const [list, jenis, jsa] = await Promise.all([api('ptw.list'), api('ptw.jenis'), api('jsa.list', { status: 'Aktif' })]);
   if (tab !== 'ptw') return;
-  show(kartuDraft('ptw'), card('Permit to Work',
+  show(kartuAntrean('ptw'), kartuDraft('ptw'), card('Permit to Work',
     h('div', { className: 'row' }, btn('+ Ajukan izin', () => formPtw({ departemen: me.departemen, persyaratan: [] }, jenis, jsa), 'p')),
     table(['No PTW', 'Jenis', 'Pekerjaan', 'Berlaku', 'Status', ''], list.reverse().map(d => [d.no_ptw, d.jenis, d.uraian, d.mulai.replace('T', ' ') + ' s/d ' + d.selesai.replace('T', ' '),
-      h('div', {}, tag(d.status), d.kedaluwarsa ? h('span', { className: 'tag Extreme' }, 'Kedaluwarsa') : null), btn('Buka', () => viewPtw(d.id))]))));
+      h('div', {}, tag(d.status), d.kedaluwarsa ? h('span', { className: 'tag Extreme' }, 'Kedaluwarsa') : null), aksiBaris('ptw', d, () => viewPtw(d.id))]))));
 }
 function formPtw(doc, jenis, jsa) {
   doc = cekDraft('ptw', doc);
@@ -1798,7 +2024,7 @@ function formPtw(doc, jenis, jsa) {
   };
   draw();
   show(card(doc.id ? 'Ubah izin ' + doc.no_ptw : 'Pengajuan izin kerja', h('p', { className: 'muted' }, 'Nomor izin dibuat otomatis. JSA harus sudah berstatus Aktif.')), box,
-    card(null, h('div', { className: 'row' }, btn('Simpan draft', async () => { const s = await api('ptw.save', doc); selesaiDraft(doc); toast('Tersimpan'); await viewPtw(s.id); }, 'p'), btn('Batal', () => go('ptw')))));
+    card(null, h('div', { className: 'row' }, btn('Simpan draft', async () => { const s = await api('ptw.save', doc); selesaiDraft(doc); if (s.antre) return go('ptw'); toast('Tersimpan'); await viewPtw(s.id); }, 'p'), btn('Batal', () => go('ptw')))));
   pasangForm('ptw', doc);
 }
 async function viewPtw(id) {
@@ -1809,7 +2035,8 @@ async function viewPtw(id) {
   const act = (label, aksi, cls) => btn(label, () => run('action', { aksi, ...note }), cls);
   const pengawas = me.peran === 'HSE' || (me.peran === 'SUPERVISOR' && me.departemen === d.departemen);
   const review = bolehReview(d), approve = bolehSetuju(d);
-  if (!review && !approve && menunggu(d)) bar.append(h('span', { className: 'muted' }, menunggu(d) + ' (pilih nama tersebut di bagian atas untuk memproses)'));
+  if (!review && !approve && menunggu(d)) bar.append(pengingat(menunggu(d) + ' (pilih nama tersebut di bagian atas untuk memproses)'));
+  if (review || approve) bar.append(pengingat('Giliran Anda: ' + (review ? 'periksa persyaratan' : 'setujui') + ' izin ini'));
   const berjalan = d.status === 'Terbit' || d.status === 'Ditangguhkan';
   if (d.status === 'Draft' && (d.dibuat_oleh === me.nama || me.peran === 'ADMIN'))
     bar.append(btn('Ubah', () => formPtw(d, jenis, jsa.filter(x => x.status === 'Aktif'))), btn('Ajukan pemeriksaan', () => run('submit'), 'p'));
@@ -1832,12 +2059,12 @@ async function viewPtw(id) {
         ['Pemohon', d.dibuat_oleh], ['Personil HSE', d.reviewer], ['Supervisor', d.approver], ['Diperiksa HSE', d.direview_oleh], ['Disetujui', d.disetujui_oleh], ['Diterbitkan', d.diterbitkan_oleh], ['Ditutup', d.ditutup_oleh]]),
       bar),
     card('Monitoring', table(['Waktu', 'Oleh', 'Aksi', 'Catatan'], d.log.map(l => [l.waktu.replace('T', ' '), l.oleh, l.aksi, l.catatan]))),
-    card(null, ttdBlok('ptw', id), h('div', { className: 'row' }, btn('Kembali', () => go('ptw')), btn('Cetak', () => print()))));
+    card(null, ttdBlok('ptw', id), h('div', { className: 'row' }, btn('Kembali', () => go('ptw')), btn('Unduh Word', () => unduhPtw(d, j), 'p'), btn('Cetak', () => print()))));
 }
 
 /* ---------- Risk Register ---------- */
 async function pageRegister() {
-  await api('register.sync');
+  try { await api('register.sync'); } catch (e) { if (!e.putus) throw e; }
   const list = await api('register.list');
   if (tab !== 'register') return;
   const can = ['HSE', 'SUPERVISOR', 'ADMIN'].includes(me.peran);
@@ -1853,7 +2080,7 @@ async function pageRegister() {
   };
   const pick = (label, key) => field(label, f, key, { options: uniq(key), after: draw });
   draw();
-  show(kartuDraft('register'), card('Risk Register',
+  show(kartuAntrean('register'), kartuDraft('register'), card('Risk Register',
     h('div', { className: 'grid' }, pick('Saring departemen', 'departemen'), pick('Saring R/O', 'jenis'), pick('Saring level', 'level'), pick('Saring status', 'status')),
     h('div', { className: 'row' }, can ? btn('+ Input manual', () => formRegister({ departemen: me.departemen, jenis: 'R', sumber: 'Inspeksi' }), 'p')
       : h('span', { className: 'muted' }, 'Input manual hanya untuk HSE, Supervisor, atau Admin.')),
@@ -1871,7 +2098,7 @@ function formRegister(r) {
     field('PIC (nama)', r, 'pic', { options: [''].concat(semuaNama()) }), field('Tanggal review', r, 'tanggal_review', { type: 'date' }),
     r.id && field('Status', r, 'status', { options: ['Terbuka', 'Perlu Review', 'Ditutup'] })),
     r.sumber === 'IBPR' && h('p', { className: 'muted' }, 'Baris dari IBPR akan diperbarui lagi saat revisi IBPR disetujui.'),
-    h('div', { className: 'row' }, btn('Simpan', async () => { await api('register.save', r); selesaiDraft(r); toast('Tersimpan'); go('register'); }, 'p'), btn('Batal', () => go('register')))));
+    h('div', { className: 'row' }, btn('Simpan', async () => { const s = await api('register.save', r); selesaiDraft(r); if (!s.antre) toast('Tersimpan'); go('register'); }, 'p'), btn('Batal', () => go('register')))));
   pasangForm('register', r);
 }
 
@@ -1879,10 +2106,10 @@ function formRegister(r) {
 async function pageJsa() {
   const list = await api('jsa.list');
   if (tab !== 'jsa') return;
-  show(kartuDraft('jsa'), card('Job Safety Analysis',
+  show(kartuAntrean('jsa'), kartuDraft('jsa'), card('Job Safety Analysis',
     h('div', { className: 'row' }, btn('+ JSA baru', () => formJsa({ departemen: me.departemen, tanggal: new Date().toLocaleDateString('sv'),
       apd: 'Helm, sepatu (wajib); kacamata, ear plug, masker debu, sarung tangan, rompi pantul (jika diperlukan)', langkah: [newStep()] }), 'p')),
-    table(['No JSA', 'Pekerjaan', 'Departemen', 'Rev', 'Status', ''], list.reverse().map(d => [d.no_jsa, d.nama_pekerjaan, d.departemen, d.revisi, tag(d.status), btn('Buka', () => viewJsa(d.id))]))));
+    table(['No JSA', 'Pekerjaan', 'Departemen', 'Rev', 'Status', ''], list.reverse().map(d => [d.no_jsa, d.nama_pekerjaan, d.departemen, d.revisi, tag(d.status), aksiBaris('jsa', d, () => viewJsa(d.id))]))));
 }
 const newStep = () => ({ uraian: '', bahaya: [{ uraian: '', tindakan: [''] }] });
 function formJsa(doc) {
@@ -1903,11 +2130,11 @@ function formJsa(doc) {
   const F = (label, key, o) => field(label, doc, key, o);
   show(card(doc.id ? 'Ubah JSA' : 'JSA baru', h('div', { className: 'grid' },
       h('label', {}, 'No JSA (otomatis)', h('input', { value: doc.no_jsa || 'Dibuat saat disimpan', disabled: true })), F('Tanggal', 'tanggal', { type: 'date' }), F('Nama pekerjaan *', 'nama_pekerjaan'), F('Nama jabatan', 'nama_jabatan'),
-      lintas() || !doc.departemen ? field('Seksi/Departemen *', doc, 'departemen', { options: [''].concat(depts()), after: () => { doc.approver = ''; $('pjb').replaceChildren(...pejabat(doc)); } }) : h('label', {}, 'Seksi/Departemen', h('input', { value: doc.departemen, disabled: true })),
-      F('Jabatan superior', 'jabatan_superior'), F('Lokasi kerja *', 'lokasi'), F('APD', 'apd', { area: true })), h('div', { id: 'pjb', className: 'grid' }, pejabat(doc))),
+      lintas() || !doc.departemen ? field('Seksi/Departemen *', doc, 'departemen', { options: [''].concat(depts()), after: () => { doc.approver = ''; $('pjb').replaceChildren(...pejabat(doc, true)); } }) : h('label', {}, 'Seksi/Departemen', h('input', { value: doc.departemen, disabled: true })),
+      F('Jabatan superior', 'jabatan_superior'), F('Lokasi kerja *', 'lokasi'), F('APD', 'apd', { area: true })), h('div', { id: 'pjb', className: 'grid' }, pejabat(doc, true))),
     box,
     card(null, h('div', { className: 'row' }, btn('+ Langkah', () => { doc.langkah.push(newStep()); draw(); }),
-      btn('Simpan draft', async () => { const s = await api('jsa.save', doc); selesaiDraft(doc); toast('Tersimpan'); await viewJsa(s.id); }, 'p'), btn('Batal', () => go('jsa')))));
+      btn('Simpan draft', async () => { const s = await api('jsa.save', doc); selesaiDraft(doc); if (s.antre) return go('jsa'); toast('Tersimpan'); await viewJsa(s.id); }, 'p'), btn('Batal', () => go('jsa')))));
   pasangForm('jsa', doc);
 }
 async function viewJsa(id) {
@@ -1936,7 +2163,7 @@ async function pageAdmin() {
         o.nama = (o.nama || '').trim(); if (!o.kode) o.kode = o.nama;
         const lamaSaya = sama(o.lama || o.nama, me.nama);
         await api('master.save', o);
-        if (lamaSaya && ['ADMIN', 'HSE', 'SUPERVISOR'].includes(jenis)) { me.nama = o.nama; if (o.pin) me.pin = o.pin; simpanMe(); }
+        if (lamaSaya && ['ADMIN', 'HSE', 'SUPERVISOR', 'FOREMAN'].includes(jenis)) { me.nama = o.nama; if (o.pin) me.pin = o.pin; simpanMe(); }
         await reload('Tersimpan');
       }, 'p'), o.lama ? btn('Batal ubah', () => { o = { jenis }; draw(); }) : null));
     draw();
@@ -1948,11 +2175,12 @@ async function pageAdmin() {
   const cNama = ['Nama', m => m.nama], cPin = ['PIN', m => m.berpin ? 'Ada' : 'Belum'];
   show(
     card('Hak akses', table(['Peran', 'Boleh'], [['PENYUSUN (semua orang)', 'Membuat dan mengajukan IBPR, JSA, izin kerja; hapus Draft sendiri'], ['HSE', 'Review, terbitkan izin kerja, Risk Register'],
-      ['SUPERVISOR', 'Setujui dokumen yang ditujukan kepadanya, Risk Register departemennya'], ['ADMIN', 'Kelola data di menu ini, Risk Register, hapus semua dokumen']])),
+      ['FOREMAN', 'Memeriksa JSA yang ditujukan kepadanya'], ['SUPERVISOR', 'Setujui dokumen yang ditujukan kepadanya, Risk Register departemennya'], ['ADMIN', 'Kelola data di menu ini, Risk Register, hapus semua dokumen']])),
     orang('ADMIN').length ? null : card(null, h('b', {}, 'Belum ada Admin terdaftar: siapa pun masih bisa membuka menu ini. Tambahkan nama Anda sebagai Admin di bawah.')),
     kartu('Departemen', 'DEPARTEMEN', [['kode', 'Kode departemen'], nama('Nama departemen')], [['Kode', m => m.kode], cNama]),
     kartu('Site', 'SITE', [nama('Nama site / lokasi')], [cNama]),
     kartu('Supervisor', 'SUPERVISOR', [nama('Nama Supervisor'), ['induk', 'Departemen Supervisor', { options: [''].concat(depts()) }], pin('PIN Supervisor')], [cNama, ['Departemen', m => m.induk], cPin]),
+    kartu('Foreman', 'FOREMAN', [nama('Nama Foreman'), ['induk', 'Departemen Foreman', { options: [''].concat(depts()) }], pin('PIN Foreman')], [cNama, ['Departemen', m => m.induk], cPin]),
     kartu('personil HSE', 'HSE', [nama('Nama Personil HSE'), pin('PIN HSE')], [cNama, cPin]),
     kartu('Admin', 'ADMIN', [nama('Nama Admin'), pin('PIN Admin')], [cNama, cPin]),
     kartu('Penyusun', 'PENYUSUN', [nama('Nama Penyusun')], [cNama]));
@@ -1971,15 +2199,16 @@ async function pagePending() {
     detail.scrollIntoView();
   };
   const rekap = (peran, key, status) => {
-    const names = [...new Set(orang(peran).map(m => m.nama).concat(list.filter(i => i.status === status).map(i => i[key] || '')))];
+    const names = [...new Set([].concat(peran).flatMap(orang).map(m => m.nama).concat(list.filter(i => i.status === status).map(i => i[key] || '')))];
     return names.map(n => {
       const items = list.filter(i => i.status === status && sama(i[key], n)), label = n || 'Belum ditentukan';
       return { n, items, label };
     }).sort((a, b) => b.items.length - a.items.length).map(r => [r.label, String(r.items.length), r.items.length ? btn('Lihat', () => tampil(r.label, r.items)) : '']);
   };
-  const saya = list.filter(i => bolehReview(i) || bolehSetuju(i));
+  const saya = list.filter(i => bolehPeriksa(i) || bolehReview(i) || bolehSetuju(i));
   show(
-    saya.length ? card(null, h('b', {}, saya.length + ' pengajuan menunggu Anda '), btn('Lihat', () => tampil('Menunggu saya', saya), 'p')) : null,
+    saya.length ? h('div', { className: 'ingat' }, h('span', {}, '⏰ ' + saya.length + ' pengajuan menunggu Anda '), btn('Lihat', () => tampil('Menunggu saya', saya), 'p')) : null,
+    card('Pemeriksa JSA: belum diperiksa', table(['Nama Pemeriksa', 'Menunggu', ''], rekap(['FOREMAN', 'SUPERVISOR'], 'pemeriksa', 'Pemeriksaan'))),
     card('Supervisor: belum disetujui', table(['Nama Supervisor', 'Menunggu', ''], rekap('SUPERVISOR', 'approver', 'Approval'))),
     card('Personil HSE: belum direview', table(['Nama HSE', 'Menunggu', ''], rekap('HSE', 'reviewer', 'Review HSE'))),
     detail);
@@ -2097,7 +2326,8 @@ async function unduhJsa(d) {
   const a = h('a', { href: URL.createObjectURL(buildJsaDocx(d, t.tanda)), download: 'JSA ' + String(d.no_jsa).replace(/[^A-Za-z0-9-]/g, ' ') + ' Rev ' + d.revisi + '.docx' });
   document.body.append(a); a.click(); a.remove();
 }
-function buildJsaDocx(d, tanda) {
+/* Pembuat berkas Word sederhana tanpa library (dipakai JSA dan Izin Kerja). */
+function docxKit(jenis, id, tanda) {
   const X = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const run = (text, { b, i, sz = 20 } = {}) => String(text ?? '').split('\n').map((x, n) => `<w:r><w:rPr>${b ? '<w:b/>' : ''}${i ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>${n ? '<w:br/>' : ''}<w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('');
   const par = (runs, jc) => `<w:p>${jc ? `<w:pPr><w:jc w:val="${jc}"/></w:pPr>` : ''}${runs}</w:p>`;
@@ -2110,14 +2340,40 @@ function buildJsaDocx(d, tanda) {
   const ttd = p => tanda.find(x => x.peran === p);
   const qr = p => ttd(p) ? par(gambar('rIdQr' + p, 720000, 720000), 'center') : '';
   const nama = (p, rencana) => ttd(p) ? ttd(p).nama : rencana || '';
+  const T = (s, o) => par(run(s, o));
 
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', P = 'http://schemas.openxmlformats.org/', CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  const kanan = isi => `<w:p><w:pPr><w:jc w:val="right"/></w:pPr>${isi}</w:p>`;
+  const fld = f => `<w:fldSimple w:instr=" ${f} "><w:r><w:t>1</w:t></w:r></w:fldSimple>`;
+  const rel = (rid, type, target) => `<Relationship Id="${rid}" Type="${P}officeDocument/2006/relationships/${type}" Target="${target}"/>`;
+  const rels = list => `${XML}<Relationships xmlns="${P}package/2006/relationships">${list}</Relationships>`;
+  const paket = (body, { kepala, kaki, mendatar }) => {
+    const sect = `<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="${mendatar ? 16838 : 11906}" w:h="${mendatar ? 11906 : 16838}"${mendatar ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="776" w:right="${mendatar ? 459 : 720}" w:bottom="562" w:left="720" w:header="300" w:footer="300" w:gutter="0"/></w:sectPr>`;
+    return zip([
+      ['[Content_Types].xml', `${XML}<Types xmlns="${P}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>` +
+        [['document', 'document.main'], ['styles', 'styles'], ['header1', 'header'], ['footer1', 'footer']].map(([n, t]) => `<Override PartName="/word/${n}.xml" ContentType="${CT}${t}+xml"/>`).join('') + '</Types>'],
+      ['_rels/.rels', rels(rel('rId1', 'officeDocument', 'word/document.xml'))],
+      ['word/document.xml', `${XML}<w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`],
+      ['word/_rels/document.xml.rels', rels(rel('rIdStyles', 'styles', 'styles.xml') + rel('rIdHeader', 'header', 'header1.xml') + rel('rIdFooter', 'footer', 'footer1.xml') + rel('rIdLogo', 'image', 'media/logo.png') +
+        tanda.map(x => rel('rIdQr' + x.peran, 'image', `media/qr${x.peran}.png`)).join(''))],
+      ['word/styles.xml', `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Century Gothic" w:hAnsi="Century Gothic" w:cs="Century Gothic" w:eastAsia="Century Gothic"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`],
+      ['word/header1.xml', `${XML}<w:hdr ${NS}>${kepala}</w:hdr>`],
+      ['word/footer1.xml', `${XML}<w:ftr ${NS}>${kaki}</w:ftr>`],
+      ['word/media/logo.png', b64Bytes(LOGO_SLS)],
+      ...tanda.map(x => [`word/media/qr${x.peran}.png`, qrPng(jenis, id, x)])
+    ], CT + 'document');
+  };
+  return { run, par, sel, baris, tabel, gambar, qr, ttd, nama, T, kanan, fld, paket };
+}
+function buildJsaDocx(d, tanda) {
+  const { run, par, sel, baris, tabel, gambar, qr, nama, T, kanan, fld, paket } = docxKit('jsa', d.id, tanda);
   // Kepala form: lebar kolom sama dengan template
   const G = [2610, 1890, 1620, 1800, 921, 339, 1620, 1530, 1530, 1501];
-  const T = (s, o) => par(run(s, o));
   const kepala = tabel(G,
     baris(sel(2610, T('Nama Pekerjaan')) + sel(3510, T(d.nama_pekerjaan), { span: 2 }) + sel(1800, T('Tanggal')) + sel(2880, T(d.tanggal), { span: 3 }) + sel(4561, par(run('No JSA : ', { b: true }) + run(d.no_jsa)), { span: 3 })) +
     baris(sel(2610, T('Nama Jabatan')) + sel(3510, T(d.nama_jabatan), { span: 2 }) + sel(1800, T('Disusun Oleh')) + sel(1260, T(d.dibuat_oleh), { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, qr('S')) + sel(1530, T('No Revisi')) + sel(1501, par(run(d.revisi), 'center'))) +
-    baris(sel(2610, T('Seksi/Departemen')) + sel(3510, T(d.departemen), { span: 2 }) + sel(1800, T('Diperiksa Oleh')) + sel(1260, '', { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, '') + sel(1530, T('Direview')) + sel(1501, par(run('HSE\n' + nama('R', d.reviewer)), 'center'))) +
+    baris(sel(2610, T('Seksi/Departemen')) + sel(3510, T(d.departemen), { span: 2 }) + sel(1800, T('Diperiksa Oleh')) + sel(1260, T(nama('P', d.pemeriksa)), { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, qr('P')) + sel(1530, T('Direview')) + sel(1501, par(run('HSE\n' + nama('R', d.reviewer)), 'center'))) +
     baris(sel(2610, T('Jabatan Superior')) + sel(3510, T(d.jabatan_superior), { span: 2 }) + sel(1800, T('Disetujui Oleh')) + sel(1260, T(nama('A', d.approver)), { span: 2 }) + sel(1620, T('Tanda tangan')) + sel(1530, qr('A')) + sel(1530, T('Tanda tangan')) + sel(1501, qr('R'))) +
     baris(sel(7920, par(run('Alat Pelindung Diri Yang Harus Dipakai : ', { b: true }) + run(d.apd)), { span: 4 }) + sel(7441, par(run('Lokasi Kerja : ', { b: true }) + run(d.lokasi)), { span: 6 })));
 
@@ -2140,27 +2396,44 @@ function buildJsaDocx(d, tanda) {
     });
   });
 
-  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
-  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', P = 'http://schemas.openxmlformats.org/', CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
-  const kanan = isi => `<w:p><w:pPr><w:jc w:val="right"/></w:pPr>${isi}</w:p>`;
-  const fld = f => `<w:fldSimple w:instr=" ${f} "><w:r><w:t>1</w:t></w:r></w:fldSimple>`;
-  const document_ = `${XML}<w:document ${NS}><w:body>${par(gambar('rIdLogo', 1028700, 776605))}${par(run('ANALISIS KESELAMATAN KERJA (JOB SAFETY ANALYSIS)', { b: true, sz: 32 }), 'center')}${kepala}<w:p><w:pPr><w:spacing w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>${tabel(W, rows)}<w:p/><w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="776" w:right="459" w:bottom="562" w:left="720" w:header="300" w:footer="300" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-  const rel = (id, type, target) => `<Relationship Id="${id}" Type="${P}officeDocument/2006/relationships/${type}" Target="${target}"/>`;
-  const rels = list => `${XML}<Relationships xmlns="${P}package/2006/relationships">${list}</Relationships>`;
-  const adaQr = tanda.filter(x => ['S', 'R', 'A'].includes(x.peran));
-  return zip([
-    ['[Content_Types].xml', `${XML}<Types xmlns="${P}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>` +
-      [['document', 'document.main'], ['styles', 'styles'], ['header1', 'header'], ['footer1', 'footer']].map(([n, t]) => `<Override PartName="/word/${n}.xml" ContentType="${CT}${t}+xml"/>`).join('') + '</Types>'],
-    ['_rels/.rels', rels(rel('rId1', 'officeDocument', 'word/document.xml'))],
-    ['word/document.xml', document_],
-    ['word/_rels/document.xml.rels', rels(rel('rIdStyles', 'styles', 'styles.xml') + rel('rIdHeader', 'header', 'header1.xml') + rel('rIdFooter', 'footer', 'footer1.xml') + rel('rIdLogo', 'image', 'media/logo.png') +
-      adaQr.map(x => rel('rIdQr' + x.peran, 'image', `media/qr${x.peran}.png`)).join(''))],
-    ['word/styles.xml', `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Century Gothic" w:hAnsi="Century Gothic" w:cs="Century Gothic" w:eastAsia="Century Gothic"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`],
-    ['word/header1.xml', `${XML}<w:hdr ${NS}>${kanan(run('No. Form : F.01/PROS-SLS-IMS-HSE-05'))}${kanan(run('Halaman ') + fld('PAGE') + run('/') + fld('NUMPAGES'))}</w:hdr>`],
-    ['word/footer1.xml', `${XML}<w:ftr ${NS}>${kanan(run('Revisi : 0', { sz: 18 }))}</w:ftr>`],
-    ['word/media/logo.png', b64Bytes(LOGO_SLS)],
-    ...adaQr.map(x => [`word/media/qr${x.peran}.png`, qrPng('jsa', d.id, x)])
-  ], CT + 'document');
+  return paket(`${par(gambar('rIdLogo', 1028700, 776605))}${par(run('ANALISIS KESELAMATAN KERJA (JOB SAFETY ANALYSIS)', { b: true, sz: 32 }), 'center')}${kepala}<w:p><w:pPr><w:spacing w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>${tabel(W, rows)}<w:p/>`, {
+    mendatar: true,
+    kepala: kanan(run('No. Form : F.01/PROS-SLS-IMS-HSE-05')) + kanan(run('Halaman ') + fld('PAGE') + run('/') + fld('NUMPAGES')),
+    kaki: kanan(run('Revisi : 0', { sz: 18 }))
+  });
+}
+
+/* ---------- unduh Izin Kerja ke Word ---------- */
+async function unduhPtw(d, jsa) {
+  const t = (await api('ttd.get', { jenis: 'ptw', ids: [d.id] }))[d.id] || { tanda: [] };
+  const a = h('a', { href: URL.createObjectURL(buildPtwDocx(d, jsa, t.tanda)), download: 'Izin Kerja ' + String(d.no_ptw).replace(/[^A-Za-z0-9-]/g, ' ') + '.docx' });
+  document.body.append(a); a.click(); a.remove();
+}
+function buildPtwDocx(d, jsa, tanda) {
+  const { run, par, sel, baris, tabel, gambar, qr, ttd, T, kanan, fld, paket } = docxKit('ptw', d.id, tanda);
+  const waktu = w => String(w || '').replace('T', ' ');
+  const L = [2900, 7566];
+  const data = [['No Izin', d.no_ptw], ['Jenis izin', d.jenis], ['Status saat diunduh', d.status + (d.kedaluwarsa ? ' (KEDALUWARSA)' : '')], ['Departemen', d.departemen], ['Lokasi', d.lokasi],
+    ['Berlaku', waktu(d.mulai) + ' s/d ' + waktu(d.selesai)], ['JSA terkait', jsa ? jsa.no_jsa + ' · ' + jsa.nama_pekerjaan : d.jsa_id], ['Uraian pekerjaan', d.uraian], ['Nama pekerja', d.pekerja]];
+  const judul = teks => par(run(teks, { b: true, sz: 22 }));
+  const info = tabel(L, data.map(([k, v]) => baris(sel(L[0], T(k, { b: true })) + sel(L[1], T(v)))).join(''));
+  const S = [700, 9766];
+  const syarat = tabel(S, d.persyaratan.map(p => baris(sel(S[0], par(run(p.ok ? '☑' : '☐', { sz: 24 }), 'center')) + sel(S[1], T(p.teks)))).join(''));
+  const peran = [['S', 'Pemohon', d.dibuat_oleh], ['R', 'Diperiksa HSE', d.reviewer], ['A', 'Disetujui Supervisor', d.approver], ['T', 'Diterbitkan HSE', '']];
+  const Q = [2616, 2617, 2616, 2617];
+  const sah = tabel(Q, baris(peran.map(([, l], i) => sel(Q[i], par(run(l, { b: true }), 'center'))).join('')) +
+    baris(peran.map(([p], i) => sel(Q[i], qr(p) || T('\n\n\n'), { v: 'center' })).join('')) +
+    baris(peran.map(([p, , rencana], i) => sel(Q[i], par(run(ttd(p) ? ttd(p).nama + (ttd(p).waktu ? '\n' + waktuLokal(ttd(p).waktu) : '') : rencana || ''), 'center'))).join('')));
+  const M = [2000, 2200, 1500, 4766];
+  const log = d.log.length ? d.log : [{}, {}, {}];
+  const pantau = tabel(M, baris(['Waktu', 'Oleh', 'Aksi', 'Catatan'].map((x, i) => sel(M[i], T(x, { b: true }))).join(''), '<w:tblHeader/>') +
+    log.map(l => baris([waktu(l.waktu), l.oleh, l.aksi, l.catatan].map((x, i) => sel(M[i], T(x))).join(''))).join(''));
+  return paket(par(gambar('rIdLogo', 1028700, 776605)) + par(run('SURAT IZIN KERJA (PERMIT TO WORK)', { b: true, sz: 28 }), 'center') + '<w:p/>' + info + '<w:p/>' +
+    judul('Persyaratan') + syarat + '<w:p/>' + judul('Persetujuan (pindai QR untuk verifikasi)') + sah + '<w:p/>' + judul('Monitoring') + pantau + '<w:p/>', {
+    mendatar: false,
+    kepala: kanan(run(d.no_ptw)) + kanan(run('Halaman ') + fld('PAGE') + run('/') + fld('NUMPAGES')),
+    kaki: kanan(run('Berlaku hanya pada waktu yang tertera', { sz: 16 }))
+  });
 }
 
 showVersion();
